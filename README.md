@@ -229,4 +229,5 @@ Cubre:
 - Seguridad (JWT crear/decodificar/expirar/firma inválida, bcrypt)
 # bot
 #   b o t  
+ #   b o t  
  
