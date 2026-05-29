@@ -1,0 +1,35 @@
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "error",
+    # passlib 1.7.4 usa el módulo `crypt` de stdlib deprecado en Python 3.12.
+    # La advertencia viene del propio stdlib al importar passlib, no es un
+    # problema del código del proyecto.
+    "ignore:'crypt' is deprecated:DeprecationWarning",
+    # python-jose 3.3.0 usa datetime.utcnow() internamente (deprecado en 3.12).
+    # No es código del proyecto — se actualiza cuando jose lance una nueva versión.
+    "ignore:datetime.datetime.utcnow\\(\\) is deprecated:DeprecationWarning",
+]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["tests/*"]

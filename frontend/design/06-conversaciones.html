@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Conversaciones · Portal RHRobot · Dominican Watchman</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>
+  tailwind.config = {
+    theme:{extend:{
+      fontFamily:{sans:['Inter','ui-sans-serif','system-ui','sans-serif']},
+      colors:{dwn:{
+        green:'#275937','green-dk':'#1A3E25','green-lt':'#E8F1EA',
+        gold:'#FFB612','gold-dk':'#D99800','gold-lt':'#FFF4D1',
+        info:'#2563EB','info-lt':'#DBEAFE',
+        danger:'#DC2626','danger-lt':'#FEE2E2',
+        ink:'#111827','ink-2':'#1F2937',
+        'gray-2':'#6B7280','gray-3':'#E5E9F0','gray-4':'#F5F7FA',
+      }},
+      boxShadow:{'card':'0 1px 2px rgba(17,24,39,0.04), 0 8px 24px -12px rgba(17,24,39,0.10)'}
+    }}
+  }
+</script>
+<style>
+  html,body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .nav-item{position:relative}
+  .nav-item.active{background:rgba(255,255,255,0.06)}
+  .nav-item.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:#FFB612;border-radius:0 2px 2px 0}
+  /* chat panel canvas */
+  .chat-canvas{
+    background-color:#F5F7FA;
+    background-image:
+      radial-gradient(rgba(39,89,55,0.04) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .scroll-area{scrollbar-width:thin;scrollbar-color:#E5E9F0 transparent}
+  .scroll-area::-webkit-scrollbar{width:8px}
+  .scroll-area::-webkit-scrollbar-thumb{background:#E5E9F0;border-radius:8px}
+</style>
+</head>
+<body class="min-h-screen bg-dwn-gray-4 text-dwn-ink-2" data-screen-label="06 Conversaciones">
+
+  <div class="flex min-h-screen">
+    <!-- SIDEBAR -->
+    <aside class="w-[244px] shrink-0 bg-dwn-green text-white flex flex-col relative">
+      <div class="absolute top-0 left-0 right-0 h-[3px] bg-dwn-gold"></div>
+      <div class="px-5 pt-7 pb-6 flex items-center gap-3">
+        <div class="h-10 w-10 overflow-hidden flex items-center justify-start">
+          <img src="assets/dwn-logo.png" alt="" aria-hidden="true" class="h-10 w-auto max-w-none" style="object-position:left center;object-fit:contain"/>
+        </div>
+        <div class="leading-tight">
+          <div class="text-[14px] font-bold tracking-tight">DOMINICAN</div>
+          <div class="text-[14px] font-bold tracking-tight -mt-0.5">WATCHMAN</div>
+          <div class="mt-0.5 text-[9px] tracking-[0.22em] font-semibold text-dwn-gold uppercase">RHRobot</div>
+        </div>
+      </div>
+      <div class="px-3"><div class="h-px bg-white/10 mb-4"></div></div>
+      <nav class="px-3 flex-1 flex flex-col gap-1 text-[14px]">
+        <a href="02-dashboard.html" class="nav-item flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-md text-white/80 hover:text-white hover:bg-white/5 font-medium">
+          <i data-lucide="layout-dashboard" class="w-[18px] h-[18px]"></i><span>Dashboard</span>
+        </a>
+        <a href="03-solicitudes.html" class="nav-item flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-md text-white/80 hover:text-white hover:bg-white/5 font-medium">
+          <i data-lucide="file-text" class="w-[18px] h-[18px]"></i><span>Solicitudes</span>
+          <span class="ml-auto inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 text-[11px] font-semibold rounded-full bg-dwn-gold text-dwn-green-dk">23</span>
+        </a>
+        <a href="05-sesiones.html" class="nav-item flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-md text-white/80 hover:text-white hover:bg-white/5 font-medium">
+          <i data-lucide="activity" class="w-[18px] h-[18px]"></i><span>Sesiones activas</span>
+          <span class="ml-auto inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 text-[11px] font-semibold rounded-full bg-white/10 text-white">7</span>
+        </a>
+        <a href="06-conversaciones.html" class="nav-item active flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-md text-white font-medium">
+          <i data-lucide="message-square-text" class="w-[18px] h-[18px]"></i><span>Conversaciones</span>
+        </a>
+      </nav>
+      <div class="p-3 mt-2">
+        <div class="h-px bg-white/10 mb-3"></div>
+        <a href="01-login.html" class="flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-md text-white/75 hover:text-white hover:bg-white/5 text-[14px] font-medium">
+          <i data-lucide="log-out" class="w-[18px] h-[18px]"></i><span>Cerrar sesión</span>
+        </a>
+      </div>
+      <div class="px-5 pb-5 text-[10.5px] tracking-wider text-white/40 uppercase font-medium">v1.0.0</div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- HEADER -->
+      <header class="h-16 bg-white border-b border-dwn-gray-3 flex items-center px-8 gap-6">
+        <nav class="flex items-center gap-2 text-[13.5px] text-dwn-gray-2">
+          <i data-lucide="home" class="w-4 h-4"></i><span>Portal RHRobot</span>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+          <span class="font-semibold text-dwn-ink">Conversaciones</span>
+        </nav>
+        <div class="ml-auto flex items-center gap-3 pl-3 border-l border-dwn-gray-3">
+          <div class="text-right leading-tight hidden sm:block">
+            <div class="text-[13.5px] font-semibold text-dwn-ink">Rafael Castillo</div>
+            <div class="flex items-center justify-end gap-1.5 text-[11.5px] text-dwn-gray-2">
+              <span class="inline-flex items-center gap-1 px-1.5 py-px rounded bg-dwn-green-lt text-dwn-green font-semibold text-[10.5px]"><i data-lucide="shield-check" class="w-3 h-3"></i>ADMIN</span>
+              <span>RRHH · Santo Domingo</span>
+            </div>
+          </div>
+          <div class="h-9 w-9 rounded-full bg-dwn-green text-white grid place-items-center text-[13px] font-semibold ring-2 ring-dwn-gold">RC</div>
+        </div>
+      </header>
+
+      <!-- CONTENT -->
+      <main class="flex-1 p-8 space-y-6">
+
+        <!-- Title -->
+        <div class="flex items-start justify-between gap-6 flex-wrap">
+          <div>
+            <h1 class="text-[24px] font-bold tracking-tight text-dwn-ink">Conversaciones</h1>
+            <p class="text-[13.5px] text-dwn-gray-2 mt-1">Audite el historial de conversaciones del bot RHRobot con los empleados.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="h-10 px-3.5 inline-flex items-center gap-2 rounded-md border border-dwn-gray-3 bg-white text-[13px] font-medium text-dwn-ink-2 hover:bg-dwn-gray-4">
+              <i data-lucide="download" class="w-4 h-4"></i> Exportar conversación
+            </button>
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div class="bg-white rounded-md border border-dwn-gray-3 shadow-card p-5">
+          <label class="block text-[11.5px] font-semibold tracking-wide uppercase text-dwn-gray-2 mb-2">Buscar empleado por cédula</label>
+          <div class="flex items-stretch gap-2">
+            <div class="flex-1 flex items-center gap-2 h-11 rounded-md border border-dwn-green ring-4 ring-dwn-green/10 px-3.5 bg-white">
+              <i data-lucide="id-card" class="w-4 h-4 text-dwn-green"></i>
+              <input value="001-1234567-8" class="w-full text-[15px] font-semibold tabular-nums tracking-wide text-dwn-ink focus:outline-none placeholder:text-dwn-gray-2/70" placeholder="000-0000000-0"/>
+              <span class="text-[11.5px] text-dwn-green font-semibold inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Encontrado</span>
+            </div>
+            <button class="h-11 px-5 inline-flex items-center gap-2 rounded-md bg-dwn-green hover:bg-dwn-green-dk text-white text-[13.5px] font-semibold shadow-card">
+              <i data-lucide="search" class="w-4 h-4"></i> Buscar
+            </button>
+          </div>
+          <div class="mt-2 flex items-center gap-2 text-[12px] text-dwn-gray-2">
+            <i data-lucide="info" class="w-3.5 h-3.5"></i> Formato dominicano: 000-0000000-0. Búsquedas recientes:
+            <button class="font-semibold text-dwn-green hover:text-dwn-green-dk hover:underline">402-9876543-1</button>·
+            <button class="font-semibold text-dwn-green hover:text-dwn-green-dk hover:underline">031-5478921-3</button>·
+            <button class="font-semibold text-dwn-green hover:text-dwn-green-dk hover:underline">224-1098765-4</button>
+          </div>
+        </div>
+
+        <!-- Employee card -->
+        <section class="bg-white rounded-md border border-dwn-gray-3 shadow-card p-5">
+          <div class="flex items-center gap-5 flex-wrap">
+            <div class="h-14 w-14 rounded-full bg-dwn-green text-white grid place-items-center text-[16px] font-bold ring-4 ring-dwn-green-lt shrink-0">JC</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-3 flex-wrap">
+                <h2 class="text-[18px] font-bold tracking-tight text-dwn-ink">Juan Carlos Pérez Rodríguez</h2>
+                <span class="inline-flex items-center gap-1 text-[11px] font-semibold tracking-wide px-2 py-0.5 rounded bg-dwn-green-lt text-dwn-green">
+                  <i data-lucide="check-circle-2" class="w-3 h-3"></i> ACTIVO
+                </span>
+              </div>
+              <div class="mt-1 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-1 text-[12.5px]">
+                <div><span class="text-dwn-gray-2">Cédula:</span> <span class="font-semibold text-dwn-ink tabular-nums">001-1234567-8</span></div>
+                <div><span class="text-dwn-gray-2">Teléfono:</span> <span class="font-semibold text-dwn-ink tabular-nums">+1 809 442-1786</span></div>
+                <div><span class="text-dwn-gray-2">Cargo:</span> <span class="font-semibold text-dwn-ink">Oficial de Seguridad</span></div>
+                <div><span class="text-dwn-gray-2">Sucursal:</span> <span class="font-semibold text-dwn-ink">Santo Domingo</span></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right leading-tight">
+                <div class="text-[11px] uppercase tracking-wider font-semibold text-dwn-gray-2">Conversaciones</div>
+                <div class="text-[20px] font-bold text-dwn-ink">12</div>
+              </div>
+              <div class="h-10 w-px bg-dwn-gray-3"></div>
+              <div class="text-right leading-tight">
+                <div class="text-[11px] uppercase tracking-wider font-semibold text-dwn-gray-2">Solicitudes</div>
+                <div class="text-[20px] font-bold text-dwn-ink">4</div>
+              </div>
+              <div class="h-10 w-px bg-dwn-gray-3"></div>
+              <a href="04-detalle-solicitud.html" class="h-10 px-3.5 inline-flex items-center gap-2 rounded-md border border-dwn-green text-dwn-green text-[12.5px] font-semibold hover:bg-dwn-green hover:text-white">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Ver ficha
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Chat panel -->
+        <section class="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6">
+
+          <!-- Chat -->
+          <div class="bg-white rounded-md border border-dwn-gray-3 shadow-card flex flex-col overflow-hidden">
+
+            <!-- Chat header -->
+            <div class="h-14 px-5 border-b border-dwn-gray-3 flex items-center gap-3">
+              <div class="h-9 w-9 rounded-full bg-dwn-green grid place-items-center text-dwn-gold ring-2 ring-dwn-gold/20">
+                <i data-lucide="bot" class="w-4 h-4"></i>
+              </div>
+              <div class="leading-tight">
+                <div class="text-[14px] font-semibold text-dwn-ink flex items-center gap-2">
+                  RHRobot · WhatsApp Business
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-dwn-green bg-dwn-green-lt px-1.5 py-0.5 rounded">
+                    <span class="h-1.5 w-1.5 rounded-full bg-dwn-green"></span>SESIÓN ACTIVA
+                  </span>
+                </div>
+                <div class="text-[12px] text-dwn-gray-2">Iniciada hoy a las 09:33 a.m. · 14 mensajes · expira en 03:42</div>
+              </div>
+              <div class="ml-auto flex items-center gap-1">
+                <button class="h-8 px-2.5 inline-flex items-center gap-1.5 rounded-md hover:bg-dwn-gray-4 text-dwn-gray-2 text-[12.5px] font-medium">
+                  <i data-lucide="filter" class="w-3.5 h-3.5"></i> Filtros
+                </button>
+                <button class="h-8 w-8 grid place-items-center rounded-md hover:bg-dwn-gray-4 text-dwn-gray-2"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <!-- Messages -->
+            <div class="chat-canvas scroll-area flex-1 px-6 py-5 space-y-4 max-h-[720px] overflow-y-auto">
+
+              <!-- Load older -->
+              <div class="flex justify-center">
+                <button class="inline-flex items-center gap-1.5 px-3 h-8 rounded-full bg-white border border-dwn-gray-3 text-[12px] font-semibold text-dwn-gray-2 hover:text-dwn-green hover:border-dwn-green">
+                  <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i> Cargar mensajes anteriores
+                </button>
+              </div>
+
+              <!-- Date divider -->
+              <div class="flex items-center gap-3">
+                <div class="flex-1 h-px bg-dwn-gray-3"></div>
+                <span class="text-[11px] font-semibold tracking-wider uppercase text-dwn-gray-2 bg-white px-2 py-0.5 rounded-full border border-dwn-gray-3">Hoy, lunes 19 de mayo</span>
+                <div class="flex-1 h-px bg-dwn-gray-3"></div>
+              </div>
+
+              <!-- Employee msg (LEFT) -->
+              <div class="flex items-end gap-2">
+                <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10px] font-semibold shrink-0">JC</div>
+                <div class="max-w-[60%]">
+                  <div class="bg-white border border-dwn-gray-3 rounded-md rounded-bl-sm px-3.5 py-2.5 shadow-card">
+                    <p class="text-[14px] text-dwn-ink-2">Buenos días, necesito una constancia de trabajo.</p>
+                  </div>
+                  <div class="mt-1 px-1 text-[10.5px] text-dwn-gray-2 tabular-nums">09:33 a.m.</div>
+                </div>
+              </div>
+
+              <!-- Bot msg (RIGHT) -->
+              <div class="flex items-end gap-2 justify-end">
+                <div class="max-w-[60%]">
+                  <div class="bg-dwn-green-lt border border-dwn-green rounded-md rounded-br-sm px-3.5 py-2.5">
+                    <div class="flex items-center gap-1.5 mb-1">
+                      <i data-lucide="bot" class="w-3 h-3 text-dwn-green"></i>
+                      <span class="text-[10.5px] font-bold tracking-wide uppercase text-dwn-green">RHRobot</span>
+                    </div>
+                    <p class="text-[14px] text-dwn-ink-2">¡Buenos días! Con gusto le ayudo. Para verificar su identidad, ¿podría confirmarme su número de cédula?</p>
+                  </div>
+                  <div class="mt-1 px-1 flex items-center justify-end gap-1.5 text-[10.5px] text-dwn-gray-2 tabular-nums">
+                    <span>09:33 a.m.</span>
+                    <i data-lucide="check-check" class="w-3.5 h-3.5 text-dwn-info"></i>
+                  </div>
+                </div>
+                <div class="h-7 w-7 rounded-full bg-dwn-green grid place-items-center text-dwn-gold shrink-0">
+                  <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+                </div>
+              </div>
+
+              <!-- Employee msg -->
+              <div class="flex items-end gap-2">
+                <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10px] font-semibold shrink-0">JC</div>
+                <div class="max-w-[60%]">
+                  <div class="bg-white border border-dwn-gray-3 rounded-md rounded-bl-sm px-3.5 py-2.5 shadow-card">
+                    <p class="text-[14px] text-dwn-ink-2 tabular-nums">001-1234567-8</p>
+                  </div>
+                  <div class="mt-1 px-1 text-[10.5px] text-dwn-gray-2 tabular-nums">09:34 a.m.</div>
+                </div>
+              </div>
+
+              <!-- Bot msg with action tag -->
+              <div class="flex items-end gap-2 justify-end">
+                <div class="max-w-[65%]">
+                  <div class="bg-dwn-green-lt border border-dwn-green rounded-md rounded-br-sm px-3.5 py-2.5">
+                    <div class="flex items-center gap-1.5 mb-1">
+                      <i data-lucide="bot" class="w-3 h-3 text-dwn-green"></i>
+                      <span class="text-[10.5px] font-bold tracking-wide uppercase text-dwn-green">RHRobot</span>
+                    </div>
+                    <p class="text-[14px] text-dwn-ink-2">Gracias. Identidad verificada. Veo que es <span class="font-semibold">Juan Carlos Pérez Rodríguez</span>, Oficial de Seguridad en la Oficina Principal Santo Domingo. ¿Para qué propósito necesita la constancia?</p>
+                  </div>
+                  <div class="mt-1 px-1 flex items-center justify-end gap-2 text-[10.5px] tabular-nums">
+                    <span class="inline-flex items-center gap-1 text-dwn-green font-semibold bg-white px-1.5 py-0.5 rounded border border-dwn-green/20">
+                      <i data-lucide="database" class="w-2.5 h-2.5"></i> consultar_bd · 142 ms
+                    </span>
+                    <span class="text-dwn-gray-2">09:34 a.m.</span>
+                    <i data-lucide="check-check" class="w-3.5 h-3.5 text-dwn-info"></i>
+                  </div>
+                </div>
+                <div class="h-7 w-7 rounded-full bg-dwn-green grid place-items-center text-dwn-gold shrink-0">
+                  <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+                </div>
+              </div>
+
+              <!-- Employee -->
+              <div class="flex items-end gap-2">
+                <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10px] font-semibold shrink-0">JC</div>
+                <div class="max-w-[60%]">
+                  <div class="bg-white border border-dwn-gray-3 rounded-md rounded-bl-sm px-3.5 py-2.5 shadow-card">
+                    <p class="text-[14px] text-dwn-ink-2">Es para el banco BHD León, apertura de cuenta nómina.</p>
+                  </div>
+                  <div class="mt-1 px-1 text-[10.5px] text-dwn-gray-2 tabular-nums">09:36 a.m.</div>
+                </div>
+              </div>
+
+              <!-- Bot -->
+              <div class="flex items-end gap-2 justify-end">
+                <div class="max-w-[65%]">
+                  <div class="bg-dwn-green-lt border border-dwn-green rounded-md rounded-br-sm px-3.5 py-2.5">
+                    <div class="flex items-center gap-1.5 mb-1">
+                      <i data-lucide="bot" class="w-3 h-3 text-dwn-green"></i>
+                      <span class="text-[10.5px] font-bold tracking-wide uppercase text-dwn-green">RHRobot</span>
+                    </div>
+                    <p class="text-[14px] text-dwn-ink-2">Perfecto. He creado la solicitud <span class="font-semibold tabular-nums">#SOL-2026-0847</span> en su nombre. El equipo de RRHH preparará el documento y se lo enviaré por este mismo canal en los próximos minutos.</p>
+                  </div>
+                  <div class="mt-1 px-1 flex items-center justify-end gap-2 text-[10.5px] tabular-nums">
+                    <span class="inline-flex items-center gap-1 text-dwn-green font-semibold bg-white px-1.5 py-0.5 rounded border border-dwn-green/20">
+                      <i data-lucide="plus-circle" class="w-2.5 h-2.5"></i> crear_solicitud · #SOL-2026-0847
+                    </span>
+                    <span class="text-dwn-gray-2">09:36 a.m.</span>
+                    <i data-lucide="check-check" class="w-3.5 h-3.5 text-dwn-info"></i>
+                  </div>
+                </div>
+                <div class="h-7 w-7 rounded-full bg-dwn-green grid place-items-center text-dwn-gold shrink-0">
+                  <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+                </div>
+              </div>
+
+              <!-- Bot follow-up -->
+              <div class="flex items-end gap-2 justify-end">
+                <div class="max-w-[60%]">
+                  <div class="bg-dwn-green-lt border border-dwn-green rounded-md rounded-br-sm px-3.5 py-2.5">
+                    <div class="flex items-center gap-1.5 mb-1">
+                      <i data-lucide="bot" class="w-3 h-3 text-dwn-green"></i>
+                      <span class="text-[10.5px] font-bold tracking-wide uppercase text-dwn-green">RHRobot</span>
+                    </div>
+                    <p class="text-[14px] text-dwn-ink-2">¿Necesita que el documento incluya el monto de salario actual?</p>
+                  </div>
+                  <div class="mt-1 px-1 flex items-center justify-end gap-2 text-[10.5px] text-dwn-gray-2 tabular-nums">
+                    <span>09:36 a.m.</span><i data-lucide="check-check" class="w-3.5 h-3.5 text-dwn-info"></i>
+                  </div>
+                </div>
+                <div class="h-7 w-7 rounded-full bg-dwn-green grid place-items-center text-dwn-gold shrink-0"><i data-lucide="bot" class="w-3.5 h-3.5"></i></div>
+              </div>
+
+              <!-- Employee -->
+              <div class="flex items-end gap-2">
+                <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10px] font-semibold shrink-0">JC</div>
+                <div class="max-w-[60%]">
+                  <div class="bg-white border border-dwn-gray-3 rounded-md rounded-bl-sm px-3.5 py-2.5 shadow-card">
+                    <p class="text-[14px] text-dwn-ink-2">Sí, por favor. Y si pueden incluir también la fecha de ingreso.</p>
+                  </div>
+                  <div class="mt-1 px-1 text-[10.5px] text-dwn-gray-2 tabular-nums">09:38 a.m.</div>
+                </div>
+              </div>
+
+              <!-- Bot -->
+              <div class="flex items-end gap-2 justify-end">
+                <div class="max-w-[65%]">
+                  <div class="bg-dwn-green-lt border border-dwn-green rounded-md rounded-br-sm px-3.5 py-2.5">
+                    <div class="flex items-center gap-1.5 mb-1">
+                      <i data-lucide="bot" class="w-3 h-3 text-dwn-green"></i>
+                      <span class="text-[10.5px] font-bold tracking-wide uppercase text-dwn-green">RHRobot</span>
+                    </div>
+                    <p class="text-[14px] text-dwn-ink-2">Anotado. Los datos adicionales serán: <span class="font-semibold">salario actual</span> y <span class="font-semibold">fecha de ingreso 15/03/2022</span>. Le aviso en cuanto esté lista.</p>
+                  </div>
+                  <div class="mt-1 px-1 flex items-center justify-end gap-2 text-[10.5px] tabular-nums">
+                    <span class="inline-flex items-center gap-1 text-dwn-green font-semibold bg-white px-1.5 py-0.5 rounded border border-dwn-green/20">
+                      <i data-lucide="pencil" class="w-2.5 h-2.5"></i> actualizar_solicitud
+                    </span>
+                    <span class="text-dwn-gray-2">09:38 a.m.</span>
+                    <i data-lucide="check-check" class="w-3.5 h-3.5 text-dwn-info"></i>
+                  </div>
+                </div>
+                <div class="h-7 w-7 rounded-full bg-dwn-green grid place-items-center text-dwn-gold shrink-0"><i data-lucide="bot" class="w-3.5 h-3.5"></i></div>
+              </div>
+
+              <!-- System tag: handoff -->
+              <div class="flex justify-center">
+                <div class="inline-flex items-center gap-2 text-[11.5px] font-semibold text-dwn-gold-dk bg-dwn-gold-lt border border-dwn-gold/30 px-3 py-1 rounded-full">
+                  <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                  RHRobot transfirió la solicitud al equipo de RRHH · 09:38 a.m.
+                </div>
+              </div>
+
+              <!-- Employee -->
+              <div class="flex items-end gap-2">
+                <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10px] font-semibold shrink-0">JC</div>
+                <div class="max-w-[60%]">
+                  <div class="bg-white border border-dwn-gray-3 rounded-md rounded-bl-sm px-3.5 py-2.5 shadow-card">
+                    <p class="text-[14px] text-dwn-ink-2">Perfecto, muchas gracias. ¿Cuánto demora normalmente?</p>
+                  </div>
+                  <div class="mt-1 px-1 text-[10.5px] text-dwn-gray-2 tabular-nums">09:40 a.m.</div>
+                </div>
+              </div>
+
+              <!-- Bot -->
+              <div class="flex items-end gap-2 justify-end">
+                <div class="max-w-[60%]">
+                  <div class="bg-dwn-green-lt border border-dwn-green rounded-md rounded-br-sm px-3.5 py-2.5">
+                    <div class="flex items-center gap-1.5 mb-1">
+                      <i data-lucide="bot" class="w-3 h-3 text-dwn-green"></i>
+                      <span class="text-[10.5px] font-bold tracking-wide uppercase text-dwn-green">RHRobot</span>
+                    </div>
+                    <p class="text-[14px] text-dwn-ink-2">Normalmente entre 15 y 30 minutos en horario laboral. Le notificaré aquí mismo cuando el documento esté disponible.</p>
+                  </div>
+                  <div class="mt-1 px-1 flex items-center justify-end gap-2 text-[10.5px] text-dwn-gray-2 tabular-nums">
+                    <span>09:40 a.m.</span><i data-lucide="check-check" class="w-3.5 h-3.5 text-dwn-info"></i>
+                  </div>
+                </div>
+                <div class="h-7 w-7 rounded-full bg-dwn-green grid place-items-center text-dwn-gold shrink-0"><i data-lucide="bot" class="w-3.5 h-3.5"></i></div>
+              </div>
+
+              <!-- Employee -->
+              <div class="flex items-end gap-2">
+                <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10px] font-semibold shrink-0">JC</div>
+                <div class="max-w-[60%]">
+                  <div class="bg-white border border-dwn-gray-3 rounded-md rounded-bl-sm px-3.5 py-2.5 shadow-card">
+                    <p class="text-[14px] text-dwn-ink-2">Sí, gracias. La necesito para BHD León.</p>
+                  </div>
+                  <div class="mt-1 px-1 text-[10.5px] text-dwn-gray-2 tabular-nums">09:43 a.m.</div>
+                </div>
+              </div>
+
+              <!-- Typing indicator -->
+              <div class="flex items-end gap-2 justify-end">
+                <div>
+                  <div class="bg-dwn-green-lt border border-dwn-green rounded-md rounded-br-sm px-3.5 py-2.5 inline-flex items-center gap-1">
+                    <span class="h-1.5 w-1.5 rounded-full bg-dwn-green animate-bounce" style="animation-delay:-0.3s"></span>
+                    <span class="h-1.5 w-1.5 rounded-full bg-dwn-green animate-bounce" style="animation-delay:-0.15s"></span>
+                    <span class="h-1.5 w-1.5 rounded-full bg-dwn-green animate-bounce"></span>
+                  </div>
+                  <div class="mt-1 px-1 text-[10.5px] text-dwn-gray-2 tabular-nums">RHRobot está escribiendo…</div>
+                </div>
+                <div class="h-7 w-7 rounded-full bg-dwn-green grid place-items-center text-dwn-gold shrink-0"><i data-lucide="bot" class="w-3.5 h-3.5"></i></div>
+              </div>
+
+            </div>
+
+            <!-- Footer (read-only audit; no input — admins don't send msgs) -->
+            <div class="border-t border-dwn-gray-3 bg-dwn-gray-4/60 px-5 py-3 flex items-center gap-3">
+              <i data-lucide="eye" class="w-4 h-4 text-dwn-gray-2"></i>
+              <span class="text-[12.5px] text-dwn-gray-2">Vista de auditoría · solo lectura. Solo el bot puede responder al empleado.</span>
+              <span class="ml-auto text-[11.5px] text-dwn-gray-2 inline-flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-dwn-green"></i>Conversación cifrada de extremo a extremo</span>
+            </div>
+          </div>
+
+          <!-- Side: conversation list -->
+          <aside class="bg-white rounded-md border border-dwn-gray-3 shadow-card flex flex-col overflow-hidden self-start">
+            <div class="px-4 py-3.5 border-b border-dwn-gray-3 flex items-center justify-between">
+              <h3 class="text-[14px] font-semibold text-dwn-ink">Conversaciones del empleado</h3>
+              <span class="text-[11px] font-semibold text-dwn-gray-2 bg-dwn-gray-4 px-1.5 py-0.5 rounded">12</span>
+            </div>
+            <ul class="divide-y divide-dwn-gray-3 max-h-[720px] overflow-y-auto scroll-area">
+              <li class="px-4 py-3 bg-dwn-green-lt border-l-2 border-dwn-green cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <div class="text-[12.5px] font-semibold text-dwn-ink">Hoy · 09:33 a.m.</div>
+                  <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-dwn-gold-dk bg-dwn-gold-lt px-1.5 py-px rounded">PENDIENTE</span>
+                </div>
+                <div class="text-[12px] text-dwn-gray-2 mt-0.5 truncate">Constancia de Trabajo · #SOL-2026-0847</div>
+              </li>
+              <li class="px-4 py-3 hover:bg-dwn-gray-4/60 cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <div class="text-[12.5px] font-semibold text-dwn-ink">11/02/2026 · 02:15 p.m.</div>
+                  <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-dwn-green bg-dwn-green-lt px-1.5 py-px rounded">COMPLETADA</span>
+                </div>
+                <div class="text-[12px] text-dwn-gray-2 mt-0.5 truncate">Recibo de Sueldo · #SOL-2026-0521</div>
+              </li>
+              <li class="px-4 py-3 hover:bg-dwn-gray-4/60 cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <div class="text-[12.5px] font-semibold text-dwn-ink">28/01/2026 · 10:42 a.m.</div>
+                  <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-dwn-green bg-dwn-green-lt px-1.5 py-px rounded">COMPLETADA</span>
+                </div>
+                <div class="text-[12px] text-dwn-gray-2 mt-0.5 truncate">Carta de Salario · #SOL-2026-0287</div>
+              </li>
+              <li class="px-4 py-3 hover:bg-dwn-gray-4/60 cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <div class="text-[12.5px] font-semibold text-dwn-ink">15/12/2025 · 11:50 a.m.</div>
+                  <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-dwn-green bg-dwn-green-lt px-1.5 py-px rounded">COMPLETADA</span>
+                </div>
+                <div class="text-[12px] text-dwn-gray-2 mt-0.5 truncate">Volante de Pago · #SOL-2025-1942</div>
+              </li>
+              <li class="px-4 py-3 hover:bg-dwn-gray-4/60 cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <div class="text-[12.5px] font-semibold text-dwn-ink">04/12/2025 · 09:08 a.m.</div>
+                  <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-dwn-danger bg-dwn-danger-lt px-1.5 py-px rounded">RECHAZADA</span>
+                </div>
+                <div class="text-[12px] text-dwn-gray-2 mt-0.5 truncate">Constancia para Banco · #SOL-2025-1814</div>
+              </li>
+              <li class="px-4 py-3 hover:bg-dwn-gray-4/60 cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <div class="text-[12.5px] font-semibold text-dwn-ink">22/11/2025 · 04:33 p.m.</div>
+                  <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-dwn-gray-2 bg-dwn-gray-4 px-1.5 py-px rounded">CONSULTA</span>
+                </div>
+                <div class="text-[12px] text-dwn-gray-2 mt-0.5 truncate">Preguntó por horarios de oficina</div>
+              </li>
+            </ul>
+          </aside>
+
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>lucide.createIcons();</script>
+</body>
+</html>

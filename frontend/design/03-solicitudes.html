@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Solicitudes · Portal RHRobot · Dominican Watchman</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+        colors: {
+          dwn: {
+            green:'#275937','green-dk':'#1A3E25','green-lt':'#E8F1EA',
+            gold:'#FFB612','gold-dk':'#D99800','gold-lt':'#FFF4D1',
+            info:'#2563EB','info-lt':'#DBEAFE',
+            danger:'#DC2626','danger-lt':'#FEE2E2',
+            ink:'#111827','ink-2':'#1F2937',
+            'gray-2':'#6B7280','gray-3':'#E5E9F0','gray-4':'#F5F7FA',
+          }
+        },
+        boxShadow: {
+          'card':'0 1px 2px rgba(17,24,39,0.04), 0 8px 24px -12px rgba(17,24,39,0.10)',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html,body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .nav-item{position:relative}
+  .nav-item.active{background:rgba(255,255,255,0.06)}
+  .nav-item.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:#FFB612;border-radius:0 2px 2px 0}
+  tbody tr:hover td{background:#E8F1EA}
+  tbody tr.selected td{background:#E8F1EA}
+</style>
+</head>
+<body class="min-h-screen bg-dwn-gray-4 text-dwn-ink-2" data-screen-label="03 Solicitudes">
+
+  <div class="flex min-h-screen">
+
+    <!-- SIDEBAR (same as dashboard, "Solicitudes" active) -->
+    <aside class="w-[244px] shrink-0 bg-dwn-green text-white flex flex-col relative">
+      <div class="absolute top-0 left-0 right-0 h-[3px] bg-dwn-gold"></div>
+      <div class="px-5 pt-7 pb-6 flex items-center gap-3">
+        <div class="h-10 w-10 overflow-hidden flex items-center justify-start">
+          <img src="assets/dwn-logo.png" alt="" aria-hidden="true"
+               class="h-10 w-auto max-w-none" style="object-position:left center;object-fit:contain"/>
+        </div>
+        <div class="leading-tight">
+          <div class="text-[14px] font-bold tracking-tight">DOMINICAN</div>
+          <div class="text-[14px] font-bold tracking-tight -mt-0.5">WATCHMAN</div>
+          <div class="mt-0.5 text-[9px] tracking-[0.22em] font-semibold text-dwn-gold uppercase">RHRobot</div>
+        </div>
+      </div>
+      <div class="px-3"><div class="h-px bg-white/10 mb-4"></div></div>
+      <nav class="px-3 flex-1 flex flex-col gap-1 text-[14px]">
+        <a href="02-dashboard.html" class="nav-item flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-md text-white/80 hover:text-white hover:bg-white/5 font-medium">
+          <i data-lucide="layout-dashboard" class="w-[18px] h-[18px]"></i><span>Dashboard</span>
+        </a>
+        <a href="03-solicitudes.html" class="nav-item active flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-md text-white font-medium">
+          <i data-lucide="file-text" class="w-[18px] h-[18px]"></i><span>Solicitudes</span>
+          <span class="ml-auto inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 text-[11px] font-semibold rounded-full bg-dwn-gold text-dwn-green-dk">23</span>
+        </a>
+        <a href="05-sesiones.html" class="nav-item flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-md text-white/80 hover:text-white hover:bg-white/5 font-medium">
+          <i data-lucide="activity" class="w-[18px] h-[18px]"></i><span>Sesiones activas</span>
+          <span class="ml-auto inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 text-[11px] font-semibold rounded-full bg-white/10 text-white">7</span>
+        </a>
+        <a href="06-conversaciones.html" class="nav-item flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-md text-white/80 hover:text-white hover:bg-white/5 font-medium">
+          <i data-lucide="message-square-text" class="w-[18px] h-[18px]"></i><span>Conversaciones</span>
+        </a>
+      </nav>
+      <div class="p-3 mt-2">
+        <div class="h-px bg-white/10 mb-3"></div>
+        <a href="01-login.html" class="flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-md text-white/75 hover:text-white hover:bg-white/5 text-[14px] font-medium">
+          <i data-lucide="log-out" class="w-[18px] h-[18px]"></i><span>Cerrar sesión</span>
+        </a>
+      </div>
+      <div class="px-5 pb-5 text-[10.5px] tracking-wider text-white/40 uppercase font-medium">v1.0.0</div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- HEADER -->
+      <header class="h-16 bg-white border-b border-dwn-gray-3 flex items-center px-8 gap-6">
+        <nav class="flex items-center gap-2 text-[13.5px] text-dwn-gray-2">
+          <i data-lucide="home" class="w-4 h-4"></i><span>Portal RHRobot</span>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+          <span class="font-semibold text-dwn-ink">Solicitudes</span>
+        </nav>
+        <div class="ml-auto hidden md:flex items-center gap-2 h-9 w-[280px] rounded-md border border-dwn-gray-3 bg-dwn-gray-4/60 px-3">
+          <i data-lucide="search" class="w-4 h-4 text-dwn-gray-2"></i>
+          <input placeholder="Buscar empleado, cédula, solicitud…" class="w-full bg-transparent text-[13.5px] placeholder:text-dwn-gray-2/80 focus:outline-none"/>
+          <kbd class="hidden lg:inline-flex items-center text-[11px] text-dwn-gray-2 bg-white border border-dwn-gray-3 px-1.5 py-0.5 rounded">⌘K</kbd>
+        </div>
+        <button class="relative h-9 w-9 rounded-md hover:bg-dwn-gray-4 grid place-items-center text-dwn-ink-2">
+          <i data-lucide="bell" class="w-[18px] h-[18px]"></i>
+          <span class="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-dwn-gold ring-2 ring-white"></span>
+        </button>
+        <div class="flex items-center gap-3 pl-3 border-l border-dwn-gray-3">
+          <div class="text-right leading-tight hidden sm:block">
+            <div class="text-[13.5px] font-semibold text-dwn-ink">Rafael Castillo</div>
+            <div class="flex items-center justify-end gap-1.5 text-[11.5px] text-dwn-gray-2">
+              <span class="inline-flex items-center gap-1 px-1.5 py-px rounded bg-dwn-green-lt text-dwn-green font-semibold text-[10.5px]">
+                <i data-lucide="shield-check" class="w-3 h-3"></i>ADMIN
+              </span>
+              <span>RRHH · Santo Domingo</span>
+            </div>
+          </div>
+          <div class="h-9 w-9 rounded-full bg-dwn-green text-white grid place-items-center text-[13px] font-semibold ring-2 ring-dwn-gold">RC</div>
+        </div>
+      </header>
+
+      <!-- CONTENT -->
+      <main class="flex-1 p-8 space-y-6">
+
+        <!-- title row -->
+        <div class="flex items-start justify-between gap-6 flex-wrap">
+          <div>
+            <h1 class="text-[24px] font-bold tracking-tight text-dwn-ink">Solicitudes</h1>
+            <p class="text-[13.5px] text-dwn-gray-2 mt-1">Gestione las solicitudes recibidas por WhatsApp · <span class="font-semibold text-dwn-ink-2">247</span> solicitudes en total</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="h-10 inline-flex items-center gap-2 px-3.5 rounded-md border border-dwn-gray-3 bg-white text-[13px] font-medium text-dwn-ink-2 hover:bg-dwn-gray-4">
+              <i data-lucide="download" class="w-4 h-4"></i> Exportar Excel
+            </button>
+            <button class="h-10 inline-flex items-center gap-2 px-4 rounded-md bg-dwn-green hover:bg-dwn-green-dk text-white text-[13px] font-semibold shadow-card">
+              <i data-lucide="plus" class="w-4 h-4"></i> Nueva solicitud manual
+            </button>
+          </div>
+        </div>
+
+        <!-- summary chips -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button class="inline-flex items-center gap-2 h-8 px-3 rounded-full bg-dwn-ink text-white text-[12.5px] font-semibold">
+            Todas <span class="bg-white/20 px-1.5 rounded text-[11px]">247</span>
+          </button>
+          <button class="inline-flex items-center gap-2 h-8 px-3 rounded-full border border-dwn-gold-lt bg-dwn-gold-lt text-dwn-gold-dk text-[12.5px] font-semibold hover:brightness-95">
+            <span class="h-2 w-2 rounded-full bg-dwn-gold"></span> Pendientes <span class="bg-white/70 px-1.5 rounded text-[11px]">23</span>
+          </button>
+          <button class="inline-flex items-center gap-2 h-8 px-3 rounded-full border border-dwn-info-lt bg-dwn-info-lt text-dwn-info text-[12.5px] font-semibold hover:brightness-95">
+            <span class="h-2 w-2 rounded-full bg-dwn-info"></span> En proceso <span class="bg-white/70 px-1.5 rounded text-[11px]">14</span>
+          </button>
+          <button class="inline-flex items-center gap-2 h-8 px-3 rounded-full border border-dwn-green-lt bg-dwn-green-lt text-dwn-green text-[12.5px] font-semibold hover:brightness-95">
+            <span class="h-2 w-2 rounded-full bg-dwn-green"></span> Completadas <span class="bg-white/70 px-1.5 rounded text-[11px]">198</span>
+          </button>
+          <button class="inline-flex items-center gap-2 h-8 px-3 rounded-full border border-dwn-danger-lt bg-dwn-danger-lt text-dwn-danger text-[12.5px] font-semibold hover:brightness-95">
+            <span class="h-2 w-2 rounded-full bg-dwn-danger"></span> Rechazadas <span class="bg-white/70 px-1.5 rounded text-[11px]">12</span>
+          </button>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="bg-white rounded-md border border-dwn-gray-3 shadow-card p-4">
+          <div class="flex flex-wrap items-end gap-3">
+            <div class="flex-1 min-w-[220px]">
+              <label class="block text-[11.5px] font-semibold tracking-wide uppercase text-dwn-gray-2 mb-1.5">Búsqueda</label>
+              <div class="flex items-center gap-2 h-10 rounded-md border border-dwn-gray-3 px-3 bg-white focus-within:border-dwn-green focus-within:ring-4 focus-within:ring-dwn-green/10">
+                <i data-lucide="search" class="w-4 h-4 text-dwn-gray-2"></i>
+                <input placeholder="Cédula, nombre o # de solicitud" class="w-full text-[13.5px] focus:outline-none placeholder:text-dwn-gray-2/80"/>
+              </div>
+            </div>
+            <div class="w-[180px]">
+              <label class="block text-[11.5px] font-semibold tracking-wide uppercase text-dwn-gray-2 mb-1.5">Estado</label>
+              <div class="relative">
+                <select class="appearance-none w-full h-10 rounded-md border border-dwn-gray-3 bg-white px-3 pr-8 text-[13.5px] text-dwn-ink-2 focus:outline-none focus:border-dwn-green">
+                  <option>Todos los estados</option><option>Pendiente</option><option>En proceso</option><option>Completada</option><option>Rechazada</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-dwn-gray-2 absolute right-3 top-3 pointer-events-none"></i>
+              </div>
+            </div>
+            <div class="w-[220px]">
+              <label class="block text-[11.5px] font-semibold tracking-wide uppercase text-dwn-gray-2 mb-1.5">Tipo de solicitud</label>
+              <div class="relative">
+                <select class="appearance-none w-full h-10 rounded-md border border-dwn-gray-3 bg-white px-3 pr-8 text-[13.5px] text-dwn-ink-2 focus:outline-none focus:border-dwn-green">
+                  <option>Todos los tipos</option><option>Constancia de Trabajo</option><option>Carta de Salario</option><option>Recibo de Sueldo</option><option>Certificación de Ingresos</option><option>Constancia para Banco</option><option>Volante de Pago</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-dwn-gray-2 absolute right-3 top-3 pointer-events-none"></i>
+              </div>
+            </div>
+            <div class="w-[180px]">
+              <label class="block text-[11.5px] font-semibold tracking-wide uppercase text-dwn-gray-2 mb-1.5">Sucursal</label>
+              <div class="relative">
+                <select class="appearance-none w-full h-10 rounded-md border border-dwn-gray-3 bg-white px-3 pr-8 text-[13.5px] text-dwn-ink-2 focus:outline-none focus:border-dwn-green">
+                  <option>Todas</option><option>Santo Domingo</option><option>Santiago</option><option>San Pedro de Macorís</option><option>La Romana</option><option>Puerto Plata</option><option>San Francisco de Macorís</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-dwn-gray-2 absolute right-3 top-3 pointer-events-none"></i>
+              </div>
+            </div>
+            <div class="w-[260px]">
+              <label class="block text-[11.5px] font-semibold tracking-wide uppercase text-dwn-gray-2 mb-1.5">Rango de fechas</label>
+              <div class="flex items-center gap-2 h-10 rounded-md border border-dwn-gray-3 px-3 bg-white">
+                <i data-lucide="calendar" class="w-4 h-4 text-dwn-gray-2"></i>
+                <span class="text-[13.5px] text-dwn-ink-2">01 may 2026 — 19 may 2026</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-dwn-gray-2 ml-auto"></i>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="h-10 inline-flex items-center gap-1.5 px-3 rounded-md text-[13px] font-semibold text-dwn-gray-2 hover:text-dwn-ink-2">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i> Limpiar
+              </button>
+              <button class="h-10 inline-flex items-center gap-2 px-4 rounded-md bg-dwn-green hover:bg-dwn-green-dk text-white text-[13px] font-semibold">
+                Aplicar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bulk actions bar (visible because some rows selected) -->
+        <div class="bg-dwn-green-lt border border-dwn-green/20 rounded-md p-3 flex items-center gap-4">
+          <i data-lucide="check-square-2" class="w-5 h-5 text-dwn-green"></i>
+          <span class="text-[13.5px] text-dwn-green-dk font-semibold">2 solicitudes seleccionadas</span>
+          <div class="ml-auto flex items-center gap-2">
+            <button class="h-9 px-3 inline-flex items-center gap-1.5 rounded-md bg-white border border-dwn-green text-dwn-green text-[12.5px] font-semibold hover:bg-dwn-green hover:text-white">
+              <i data-lucide="user-check" class="w-4 h-4"></i> Marcar en proceso
+            </button>
+            <button class="h-9 px-3 inline-flex items-center gap-1.5 rounded-md bg-white border border-dwn-gray-3 text-dwn-ink-2 text-[12.5px] font-semibold hover:bg-dwn-gray-4">
+              <i data-lucide="download" class="w-4 h-4"></i> Exportar selección
+            </button>
+            <button class="h-9 w-9 inline-flex items-center justify-center rounded-md text-dwn-gray-2 hover:bg-white/60"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="bg-white rounded-md border border-dwn-gray-3 shadow-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-[13px]">
+              <thead class="bg-dwn-gray-4 text-dwn-green">
+                <tr class="text-left border-b border-dwn-gray-3">
+                  <th class="px-4 py-3 w-10"><input type="checkbox" class="rounded border-dwn-gray-3 text-dwn-green focus:ring-dwn-green/30"/></th>
+                  <th class="px-3 py-3 font-semibold tracking-wide uppercase text-[11.5px]">ID solicitud</th>
+                  <th class="px-3 py-3 font-semibold tracking-wide uppercase text-[11.5px]">Fecha</th>
+                  <th class="px-3 py-3 font-semibold tracking-wide uppercase text-[11.5px]">Cédula</th>
+                  <th class="px-3 py-3 font-semibold tracking-wide uppercase text-[11.5px]">Empleado</th>
+                  <th class="px-3 py-3 font-semibold tracking-wide uppercase text-[11.5px]">Tipo</th>
+                  <th class="px-3 py-3 font-semibold tracking-wide uppercase text-[11.5px]">Sucursal</th>
+                  <th class="px-3 py-3 font-semibold tracking-wide uppercase text-[11.5px]">Estado</th>
+                  <th class="px-3 py-3 font-semibold tracking-wide uppercase text-[11.5px] text-right pr-5">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-dwn-gray-3 text-dwn-ink-2">
+
+                <!-- ROW 1 - selected, pending -->
+                <tr class="selected">
+                  <td class="px-4 py-3"><input type="checkbox" checked class="rounded border-dwn-gray-3 text-dwn-green focus:ring-dwn-green/30"/></td>
+                  <td class="px-3 py-3 font-semibold tabular-nums text-dwn-ink"><a href="04-detalle-solicitud.html" class="hover:underline">#SOL-2026-0847</a></td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">19/05/26 · 09:33</td>
+                  <td class="px-3 py-3 tabular-nums">001-1234567-8</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">JC</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Juan Carlos Pérez Rodríguez</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Oficial de Seguridad</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3">Constancia de Trabajo</td>
+                  <td class="px-3 py-3 text-dwn-gray-2">Santo Domingo</td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-gold-dk bg-dwn-gold-lt">
+                      <span class="h-1.5 w-1.5 rounded-full bg-dwn-gold"></span>PENDIENTE
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="04-detalle-solicitud.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver detalle</a>
+                      <button class="h-8 w-8 grid place-items-center rounded-md text-dwn-gray-2 hover:bg-dwn-gray-4"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 2 - selected, en proceso -->
+                <tr class="selected">
+                  <td class="px-4 py-3"><input type="checkbox" checked class="rounded border-dwn-gray-3 text-dwn-green focus:ring-dwn-green/30"/></td>
+                  <td class="px-3 py-3 font-semibold tabular-nums text-dwn-ink"><a href="04-detalle-solicitud.html" class="hover:underline">#SOL-2026-0846</a></td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">19/05/26 · 09:19</td>
+                  <td class="px-3 py-3 tabular-nums">402-9876543-1</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">MA</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">María Altagracia Fernández Santos</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Asistente Administrativo</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3">Recibo de Sueldo</td>
+                  <td class="px-3 py-3 text-dwn-gray-2">Santiago</td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-info bg-dwn-info-lt">
+                      <span class="h-1.5 w-1.5 rounded-full bg-dwn-info"></span>EN PROCESO
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="04-detalle-solicitud.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver detalle</a>
+                      <button class="h-8 w-8 grid place-items-center rounded-md text-dwn-gray-2 hover:bg-dwn-gray-4"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 3 - completada -->
+                <tr>
+                  <td class="px-4 py-3"><input type="checkbox" class="rounded border-dwn-gray-3 text-dwn-green focus:ring-dwn-green/30"/></td>
+                  <td class="px-3 py-3 font-semibold tabular-nums text-dwn-ink"><a href="04-detalle-solicitud.html" class="hover:underline">#SOL-2026-0845</a></td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">19/05/26 · 08:55</td>
+                  <td class="px-3 py-3 tabular-nums">031-5478921-3</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">JM</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">José Manuel Reyes García</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Supervisor de Ruta</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3">Carta de Salario</td>
+                  <td class="px-3 py-3 text-dwn-gray-2">Santo Domingo</td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-green bg-dwn-green-lt">
+                      <span class="h-1.5 w-1.5 rounded-full bg-dwn-green"></span>COMPLETADA
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="04-detalle-solicitud.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver detalle</a>
+                      <button class="h-8 w-8 grid place-items-center rounded-md text-dwn-gray-2 hover:bg-dwn-gray-4"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 4 - pending -->
+                <tr>
+                  <td class="px-4 py-3"><input type="checkbox" class="rounded border-dwn-gray-3 text-dwn-green focus:ring-dwn-green/30"/></td>
+                  <td class="px-3 py-3 font-semibold tabular-nums text-dwn-ink"><a href="04-detalle-solicitud.html" class="hover:underline">#SOL-2026-0844</a></td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">19/05/26 · 08:30</td>
+                  <td class="px-3 py-3 tabular-nums">224-1098765-4</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">AM</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Ana Mercedes Polanco Núñez</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Coordinadora de Operaciones</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3">Certificación de Ingresos</td>
+                  <td class="px-3 py-3 text-dwn-gray-2">La Romana</td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-gold-dk bg-dwn-gold-lt">
+                      <span class="h-1.5 w-1.5 rounded-full bg-dwn-gold"></span>PENDIENTE
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="04-detalle-solicitud.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver detalle</a>
+                      <button class="h-8 w-8 grid place-items-center rounded-md text-dwn-gray-2 hover:bg-dwn-gray-4"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 5 - rechazada -->
+                <tr>
+                  <td class="px-4 py-3"><input type="checkbox" class="rounded border-dwn-gray-3 text-dwn-green focus:ring-dwn-green/30"/></td>
+                  <td class="px-3 py-3 font-semibold tabular-nums text-dwn-ink"><a href="04-detalle-solicitud.html" class="hover:underline">#SOL-2026-0843</a></td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">19/05/26 · 07:38</td>
+                  <td class="px-3 py-3 tabular-nums">056-2345678-9</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">LA</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Luis Antonio Jiménez Mejía</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Custodio de Valores</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3">Constancia para Banco</td>
+                  <td class="px-3 py-3 text-dwn-gray-2">Puerto Plata</td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-danger bg-dwn-danger-lt">
+                      <span class="h-1.5 w-1.5 rounded-full bg-dwn-danger"></span>RECHAZADA
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="04-detalle-solicitud.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver detalle</a>
+                      <button class="h-8 w-8 grid place-items-center rounded-md text-dwn-gray-2 hover:bg-dwn-gray-4"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 6 - completada -->
+                <tr>
+                  <td class="px-4 py-3"><input type="checkbox" class="rounded border-dwn-gray-3 text-dwn-green focus:ring-dwn-green/30"/></td>
+                  <td class="px-3 py-3 font-semibold tabular-nums text-dwn-ink"><a href="04-detalle-solicitud.html" class="hover:underline">#SOL-2026-0842</a></td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">18/05/26 · 18:22</td>
+                  <td class="px-3 py-3 tabular-nums">117-3456789-0</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">RE</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Rafael Eduardo Castillo Vargas</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Conductor de Blindado</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3">Volante de Pago</td>
+                  <td class="px-3 py-3 text-dwn-gray-2">Santo Domingo</td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-green bg-dwn-green-lt">
+                      <span class="h-1.5 w-1.5 rounded-full bg-dwn-green"></span>COMPLETADA
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="04-detalle-solicitud.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver detalle</a>
+                      <button class="h-8 w-8 grid place-items-center rounded-md text-dwn-gray-2 hover:bg-dwn-gray-4"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 7 -->
+                <tr>
+                  <td class="px-4 py-3"><input type="checkbox" class="rounded border-dwn-gray-3 text-dwn-green focus:ring-dwn-green/30"/></td>
+                  <td class="px-3 py-3 font-semibold tabular-nums text-dwn-ink"><a href="04-detalle-solicitud.html" class="hover:underline">#SOL-2026-0841</a></td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">18/05/26 · 17:48</td>
+                  <td class="px-3 py-3 tabular-nums">001-9988776-5</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">PE</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Patricia Esperanza Núñez Báez</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Asistente Administrativo</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3">Constancia de Trabajo</td>
+                  <td class="px-3 py-3 text-dwn-gray-2">Santiago</td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-green bg-dwn-green-lt">
+                      <span class="h-1.5 w-1.5 rounded-full bg-dwn-green"></span>COMPLETADA
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="04-detalle-solicitud.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver detalle</a>
+                      <button class="h-8 w-8 grid place-items-center rounded-md text-dwn-gray-2 hover:bg-dwn-gray-4"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 8 -->
+                <tr>
+                  <td class="px-4 py-3"><input type="checkbox" class="rounded border-dwn-gray-3 text-dwn-green focus:ring-dwn-green/30"/></td>
+                  <td class="px-3 py-3 font-semibold tabular-nums text-dwn-ink"><a href="04-detalle-solicitud.html" class="hover:underline">#SOL-2026-0840</a></td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">18/05/26 · 16:11</td>
+                  <td class="px-3 py-3 tabular-nums">402-1122334-5</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">CM</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Carlos Manuel Suárez Herrera</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Oficial de Seguridad</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3">Recibo de Sueldo</td>
+                  <td class="px-3 py-3 text-dwn-gray-2">S. P. de Macorís</td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-info bg-dwn-info-lt">
+                      <span class="h-1.5 w-1.5 rounded-full bg-dwn-info"></span>EN PROCESO
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="04-detalle-solicitud.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver detalle</a>
+                      <button class="h-8 w-8 grid place-items-center rounded-md text-dwn-gray-2 hover:bg-dwn-gray-4"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 9 -->
+                <tr>
+                  <td class="px-4 py-3"><input type="checkbox" class="rounded border-dwn-gray-3 text-dwn-green focus:ring-dwn-green/30"/></td>
+                  <td class="px-3 py-3 font-semibold tabular-nums text-dwn-ink"><a href="04-detalle-solicitud.html" class="hover:underline">#SOL-2026-0839</a></td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">18/05/26 · 15:39</td>
+                  <td class="px-3 py-3 tabular-nums">056-5566778-9</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">YM</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Yulissa Margarita Beltré Mota</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Oficial de Protección Ejecutiva</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3">Constancia para Banco</td>
+                  <td class="px-3 py-3 text-dwn-gray-2">Santo Domingo</td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-gold-dk bg-dwn-gold-lt">
+                      <span class="h-1.5 w-1.5 rounded-full bg-dwn-gold"></span>PENDIENTE
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="04-detalle-solicitud.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver detalle</a>
+                      <button class="h-8 w-8 grid place-items-center rounded-md text-dwn-gray-2 hover:bg-dwn-gray-4"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 10 -->
+                <tr>
+                  <td class="px-4 py-3"><input type="checkbox" class="rounded border-dwn-gray-3 text-dwn-green focus:ring-dwn-green/30"/></td>
+                  <td class="px-3 py-3 font-semibold tabular-nums text-dwn-ink"><a href="04-detalle-solicitud.html" class="hover:underline">#SOL-2026-0838</a></td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">18/05/26 · 14:50</td>
+                  <td class="px-3 py-3 tabular-nums">224-7788990-1</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">EA</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Eduardo Antonio Ramírez Liriano</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Coordinador de Operaciones</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3">Certificación de Ingresos</td>
+                  <td class="px-3 py-3 text-dwn-gray-2">La Romana</td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-green bg-dwn-green-lt">
+                      <span class="h-1.5 w-1.5 rounded-full bg-dwn-green"></span>COMPLETADA
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="04-detalle-solicitud.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver detalle</a>
+                      <button class="h-8 w-8 grid place-items-center rounded-md text-dwn-gray-2 hover:bg-dwn-gray-4"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 11 -->
+                <tr>
+                  <td class="px-4 py-3"><input type="checkbox" class="rounded border-dwn-gray-3 text-dwn-green focus:ring-dwn-green/30"/></td>
+                  <td class="px-3 py-3 font-semibold tabular-nums text-dwn-ink"><a href="04-detalle-solicitud.html" class="hover:underline">#SOL-2026-0837</a></td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">18/05/26 · 14:11</td>
+                  <td class="px-3 py-3 tabular-nums">117-2233445-6</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">FM</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Francisco Manuel Tejada Ortiz</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Conductor de Blindado</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3">Carta de Salario</td>
+                  <td class="px-3 py-3 text-dwn-gray-2">Puerto Plata</td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-green bg-dwn-green-lt">
+                      <span class="h-1.5 w-1.5 rounded-full bg-dwn-green"></span>COMPLETADA
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="04-detalle-solicitud.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver detalle</a>
+                      <button class="h-8 w-8 grid place-items-center rounded-md text-dwn-gray-2 hover:bg-dwn-gray-4"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 12 -->
+                <tr>
+                  <td class="px-4 py-3"><input type="checkbox" class="rounded border-dwn-gray-3 text-dwn-green focus:ring-dwn-green/30"/></td>
+                  <td class="px-3 py-3 font-semibold tabular-nums text-dwn-ink"><a href="04-detalle-solicitud.html" class="hover:underline">#SOL-2026-0836</a></td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">18/05/26 · 12:44</td>
+                  <td class="px-3 py-3 tabular-nums">031-8877665-4</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">DP</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Damaris Patricia Rosario Veras</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Asistente Administrativo</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3">Recibo de Sueldo</td>
+                  <td class="px-3 py-3 text-dwn-gray-2">S. F. de Macorís</td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-info bg-dwn-info-lt">
+                      <span class="h-1.5 w-1.5 rounded-full bg-dwn-info"></span>EN PROCESO
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="04-detalle-solicitud.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver detalle</a>
+                      <button class="h-8 w-8 grid place-items-center rounded-md text-dwn-gray-2 hover:bg-dwn-gray-4"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 13 -->
+                <tr>
+                  <td class="px-4 py-3"><input type="checkbox" class="rounded border-dwn-gray-3 text-dwn-green focus:ring-dwn-green/30"/></td>
+                  <td class="px-3 py-3 font-semibold tabular-nums text-dwn-ink"><a href="04-detalle-solicitud.html" class="hover:underline">#SOL-2026-0835</a></td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">18/05/26 · 11:18</td>
+                  <td class="px-3 py-3 tabular-nums">001-3344556-7</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">RA</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Robinson Alexis Mercado Cabrera</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Supervisor de Ruta</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3">Volante de Pago</td>
+                  <td class="px-3 py-3 text-dwn-gray-2">Santo Domingo</td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-green bg-dwn-green-lt">
+                      <span class="h-1.5 w-1.5 rounded-full bg-dwn-green"></span>COMPLETADA
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="04-detalle-solicitud.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver detalle</a>
+                      <button class="h-8 w-8 grid place-items-center rounded-md text-dwn-gray-2 hover:bg-dwn-gray-4"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 14 -->
+                <tr>
+                  <td class="px-4 py-3"><input type="checkbox" class="rounded border-dwn-gray-3 text-dwn-green focus:ring-dwn-green/30"/></td>
+                  <td class="px-3 py-3 font-semibold tabular-nums text-dwn-ink"><a href="04-detalle-solicitud.html" class="hover:underline">#SOL-2026-0834</a></td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">18/05/26 · 10:02</td>
+                  <td class="px-3 py-3 tabular-nums">402-4455667-8</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">CN</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Carmen Nicole Espinosa Almonte</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Custodio de Valores</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3">Constancia de Trabajo</td>
+                  <td class="px-3 py-3 text-dwn-gray-2">Santiago</td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-gold-dk bg-dwn-gold-lt">
+                      <span class="h-1.5 w-1.5 rounded-full bg-dwn-gold"></span>PENDIENTE
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="04-detalle-solicitud.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver detalle</a>
+                      <button class="h-8 w-8 grid place-items-center rounded-md text-dwn-gray-2 hover:bg-dwn-gray-4"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 15 -->
+                <tr>
+                  <td class="px-4 py-3"><input type="checkbox" class="rounded border-dwn-gray-3 text-dwn-green focus:ring-dwn-green/30"/></td>
+                  <td class="px-3 py-3 font-semibold tabular-nums text-dwn-ink"><a href="04-detalle-solicitud.html" class="hover:underline">#SOL-2026-0833</a></td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">17/05/26 · 17:51</td>
+                  <td class="px-3 py-3 tabular-nums">056-9988776-2</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">VH</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Víctor Hugo Marte Acosta</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Oficial de Seguridad</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3">Carta de Salario</td>
+                  <td class="px-3 py-3 text-dwn-gray-2">Puerto Plata</td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-green bg-dwn-green-lt">
+                      <span class="h-1.5 w-1.5 rounded-full bg-dwn-green"></span>COMPLETADA
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="04-detalle-solicitud.html" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver detalle</a>
+                      <button class="h-8 w-8 grid place-items-center rounded-md text-dwn-gray-2 hover:bg-dwn-gray-4"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                    </div>
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+
+          <!-- pagination -->
+          <div class="flex items-center justify-between gap-4 px-5 py-3.5 border-t border-dwn-gray-3 bg-white">
+            <div class="text-[13px] text-dwn-gray-2">
+              Mostrando <span class="font-semibold text-dwn-ink-2">1–15</span> de <span class="font-semibold text-dwn-ink-2">247</span> solicitudes
+            </div>
+            <div class="flex items-center gap-3">
+              <label class="hidden sm:flex items-center gap-2 text-[12.5px] text-dwn-gray-2">
+                Filas por página:
+                <div class="relative">
+                  <select class="appearance-none h-8 rounded-md border border-dwn-gray-3 bg-white pl-2 pr-7 text-[12.5px] focus:outline-none focus:border-dwn-green">
+                    <option>15</option><option>30</option><option>50</option>
+                  </select>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-dwn-gray-2 absolute right-2 top-2 pointer-events-none"></i>
+                </div>
+              </label>
+              <div class="flex items-center gap-1">
+                <button class="h-8 w-8 rounded-md border border-dwn-gray-3 grid place-items-center text-dwn-gray-2 hover:bg-dwn-gray-4 disabled:opacity-40" disabled><i data-lucide="chevrons-left" class="w-4 h-4"></i></button>
+                <button class="h-8 w-8 rounded-md border border-dwn-gray-3 grid place-items-center text-dwn-gray-2 hover:bg-dwn-gray-4 disabled:opacity-40" disabled><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                <button class="h-8 min-w-8 px-2 rounded-md bg-dwn-green text-white text-[12.5px] font-semibold">1</button>
+                <button class="h-8 min-w-8 px-2 rounded-md border border-dwn-gray-3 text-[12.5px] font-medium text-dwn-ink-2 hover:bg-dwn-gray-4">2</button>
+                <button class="h-8 min-w-8 px-2 rounded-md border border-dwn-gray-3 text-[12.5px] font-medium text-dwn-ink-2 hover:bg-dwn-gray-4">3</button>
+                <span class="px-1 text-dwn-gray-2 text-[12.5px]">…</span>
+                <button class="h-8 min-w-8 px-2 rounded-md border border-dwn-gray-3 text-[12.5px] font-medium text-dwn-ink-2 hover:bg-dwn-gray-4">17</button>
+                <button class="h-8 w-8 rounded-md border border-dwn-gray-3 grid place-items-center text-dwn-ink-2 hover:bg-dwn-gray-4"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                <button class="h-8 w-8 rounded-md border border-dwn-gray-3 grid place-items-center text-dwn-ink-2 hover:bg-dwn-gray-4"><i data-lucide="chevrons-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script>lucide.createIcons();</script>
+</body>
+</html>

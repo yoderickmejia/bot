@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portal RHRobot · Dominican Watchman · Mockups</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>
+  tailwind.config = {
+    theme:{extend:{
+      fontFamily:{sans:['Inter','ui-sans-serif','system-ui','sans-serif']},
+      colors:{dwn:{
+        green:'#275937','green-dk':'#1A3E25','green-lt':'#E8F1EA',
+        gold:'#FFB612','gold-dk':'#D99800','gold-lt':'#FFF4D1',
+        info:'#2563EB','info-lt':'#DBEAFE',
+        danger:'#DC2626','danger-lt':'#FEE2E2',
+        ink:'#111827','ink-2':'#1F2937',
+        'gray-2':'#6B7280','gray-3':'#E5E9F0','gray-4':'#F5F7FA',
+      }},
+      boxShadow:{'card':'0 1px 2px rgba(17,24,39,0.04), 0 8px 24px -12px rgba(17,24,39,0.10)','frame':'0 12px 32px -12px rgba(39,89,55,0.25)'}
+    }}
+  }
+</script>
+<style>
+  html,body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .preview-frame{
+    transform: scale(0.32);
+    transform-origin: top left;
+    width: 312.5%; /* 100/0.32 */
+    height: 312.5%;
+    border:0;
+    pointer-events:none;
+  }
+  .preview-shell{position:relative;overflow:hidden;aspect-ratio: 16/10}
+  .swatch{position:relative}
+  .swatch::after{content:attr(data-label);position:absolute;left:8px;bottom:6px;font-size:10px;font-weight:600;color:rgba(255,255,255,0.85);letter-spacing:.02em}
+  .swatch.dark::after{color:rgba(17,24,39,0.65)}
+</style>
+</head>
+<body class="min-h-screen bg-dwn-gray-4 text-dwn-ink-2" data-screen-label="00 Index">
+
+  <!-- HERO -->
+  <section class="bg-dwn-green text-white relative overflow-hidden">
+    <div class="absolute top-0 left-0 right-0 h-[3px] bg-dwn-gold"></div>
+    <div class="absolute inset-0" style="background-image:radial-gradient(rgba(255,255,255,0.06) 1.5px, transparent 1.5px);background-size:22px 22px"></div>
+    <div class="relative max-w-[1280px] mx-auto px-10 pt-12 pb-14">
+
+      <div class="flex items-center gap-4">
+        <div class="h-12 w-12 overflow-hidden flex items-center justify-start">
+          <img src="assets/dwn-logo.png" alt="" aria-hidden="true" class="h-12 w-auto max-w-none" style="object-position:left center;object-fit:contain"/>
+        </div>
+        <div class="leading-tight">
+          <div class="text-[11px] tracking-[0.22em] font-semibold text-dwn-gold uppercase">Dominican Watchman National</div>
+          <div class="text-[22px] font-bold tracking-tight">Portal RHRobot</div>
+        </div>
+        <div class="ml-auto flex items-center gap-3 text-[12.5px] text-white/70">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15">
+            <i data-lucide="layers" class="w-3.5 h-3.5 text-dwn-gold"></i>
+            Mockups visuales · v1.0
+          </span>
+          <span>19 de mayo de 2026</span>
+        </div>
+      </div>
+
+      <div class="mt-10 max-w-3xl">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="h-px w-10 bg-dwn-gold"></div>
+          <span class="text-[11px] tracking-[0.22em] font-semibold text-dwn-gold uppercase">Diseño visual · pre-implementación</span>
+        </div>
+        <h1 class="text-[42px] font-bold tracking-tight leading-[1.05]">
+          Portal administrativo<br/>
+          <span class="text-dwn-gold">del chatbot de RRHH</span>
+        </h1>
+        <p class="mt-5 text-[16px] leading-relaxed text-white/80 max-w-2xl">
+          Seis pantallas en alta fidelidad con la identidad corporativa de Dominican Watchman National.
+          Mockups HTML+Tailwind listos para revisión antes de pasar a implementación en React.
+        </p>
+
+        <div class="mt-7 flex items-center gap-3 flex-wrap">
+          <a href="01-login.html" class="h-11 px-5 inline-flex items-center gap-2 rounded-md bg-dwn-gold hover:bg-dwn-gold-dk text-dwn-green-dk font-bold text-[14px] shadow-card">
+            <i data-lucide="play" class="w-4 h-4"></i> Empezar por Login
+          </a>
+          <a href="02-dashboard.html" class="h-11 px-5 inline-flex items-center gap-2 rounded-md bg-white/10 border border-white/20 text-white font-semibold text-[14px] hover:bg-white/15">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Ir al Dashboard
+          </a>
+          <a href="#sistema" class="h-11 px-5 inline-flex items-center gap-2 text-white/80 hover:text-white font-semibold text-[14px]">
+            Sistema de diseño <i data-lucide="arrow-down" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENS GRID -->
+  <section class="max-w-[1280px] mx-auto px-10 py-14">
+    <div class="flex items-end justify-between mb-8 flex-wrap gap-3">
+      <div>
+        <div class="flex items-center gap-3 mb-2">
+          <div class="h-px w-8 bg-dwn-gold"></div>
+          <span class="text-[11px] tracking-[0.22em] font-semibold text-dwn-gold-dk uppercase">Las 6 pantallas</span>
+        </div>
+        <h2 class="text-[28px] font-bold tracking-tight text-dwn-ink">Recorrido del portal</h2>
+        <p class="text-[14px] text-dwn-gray-2 mt-1">Haga clic en cualquier tarjeta para abrir el mockup correspondiente.</p>
+      </div>
+      <div class="text-[12.5px] text-dwn-gray-2 inline-flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4"></i>
+        Las previsualizaciones están a escala 32%. El sidebar de cada pantalla permite saltar entre vistas.
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- 01 LOGIN -->
+      <a href="01-login.html" class="group block bg-white rounded-md border border-dwn-gray-3 shadow-card hover:shadow-frame hover:border-dwn-green transition-all overflow-hidden">
+        <div class="preview-shell bg-dwn-gray-4 border-b border-dwn-gray-3">
+          <iframe src="01-login.html" class="preview-frame" loading="lazy" title="Login preview"></iframe>
+        </div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="inline-flex items-center justify-center h-6 min-w-6 px-1.5 rounded bg-dwn-green-lt text-dwn-green text-[11px] font-bold tabular-nums">01</span>
+            <span class="text-[11px] tracking-wider uppercase font-semibold text-dwn-gray-2">Pantalla de acceso</span>
+          </div>
+          <h3 class="text-[17px] font-bold text-dwn-ink">Login</h3>
+          <p class="text-[13px] text-dwn-gray-2 mt-1">Split: panel verde institucional + formulario blanco. Detalle dorado decorativo.</p>
+          <div class="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-dwn-green group-hover:text-dwn-green-dk">
+            Abrir pantalla <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </div>
+        </div>
+      </a>
+
+      <!-- 02 DASHBOARD -->
+      <a href="02-dashboard.html" class="group block bg-white rounded-md border border-dwn-gray-3 shadow-card hover:shadow-frame hover:border-dwn-green transition-all overflow-hidden">
+        <div class="preview-shell bg-dwn-gray-4 border-b border-dwn-gray-3">
+          <iframe src="02-dashboard.html" class="preview-frame" loading="lazy" title="Dashboard preview"></iframe>
+        </div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="inline-flex items-center justify-center h-6 min-w-6 px-1.5 rounded bg-dwn-green-lt text-dwn-green text-[11px] font-bold tabular-nums">02</span>
+            <span class="text-[11px] tracking-wider uppercase font-semibold text-dwn-gray-2">Resumen ejecutivo</span>
+          </div>
+          <h3 class="text-[17px] font-bold text-dwn-ink">Dashboard</h3>
+          <p class="text-[13px] text-dwn-gray-2 mt-1">4 KPI cards, gráfico de barras por tipo, últimas 5 solicitudes y distribución por sucursal.</p>
+          <div class="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-dwn-green group-hover:text-dwn-green-dk">
+            Abrir pantalla <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </div>
+        </div>
+      </a>
+
+      <!-- 03 SOLICITUDES -->
+      <a href="03-solicitudes.html" class="group block bg-white rounded-md border border-dwn-gray-3 shadow-card hover:shadow-frame hover:border-dwn-green transition-all overflow-hidden">
+        <div class="preview-shell bg-dwn-gray-4 border-b border-dwn-gray-3">
+          <iframe src="03-solicitudes.html" class="preview-frame" loading="lazy" title="Solicitudes preview"></iframe>
+        </div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="inline-flex items-center justify-center h-6 min-w-6 px-1.5 rounded bg-dwn-green-lt text-dwn-green text-[11px] font-bold tabular-nums">03</span>
+            <span class="text-[11px] tracking-wider uppercase font-semibold text-dwn-gray-2">Gestión</span>
+          </div>
+          <h3 class="text-[17px] font-bold text-dwn-ink">Listado de Solicitudes</h3>
+          <p class="text-[13px] text-dwn-gray-2 mt-1">Tabla con filtros, badges semánticos, selección múltiple y paginación.</p>
+          <div class="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-dwn-green group-hover:text-dwn-green-dk">
+            Abrir pantalla <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </div>
+        </div>
+      </a>
+
+      <!-- 04 DETALLE -->
+      <a href="04-detalle-solicitud.html" class="group block bg-white rounded-md border border-dwn-gray-3 shadow-card hover:shadow-frame hover:border-dwn-green transition-all overflow-hidden">
+        <div class="preview-shell bg-dwn-gray-4 border-b border-dwn-gray-3">
+          <iframe src="04-detalle-solicitud.html" class="preview-frame" loading="lazy" title="Detalle preview"></iframe>
+        </div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="inline-flex items-center justify-center h-6 min-w-6 px-1.5 rounded bg-dwn-green-lt text-dwn-green text-[11px] font-bold tabular-nums">04</span>
+            <span class="text-[11px] tracking-wider uppercase font-semibold text-dwn-gray-2">Acción</span>
+          </div>
+          <h3 class="text-[17px] font-bold text-dwn-ink">Detalle de Solicitud</h3>
+          <p class="text-[13px] text-dwn-gray-2 mt-1">Datos del empleado, preview de PDF, CTA dorado "Enviar por WhatsApp", timeline y notas.</p>
+          <div class="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-dwn-green group-hover:text-dwn-green-dk">
+            Abrir pantalla <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </div>
+        </div>
+      </a>
+
+      <!-- 05 SESIONES -->
+      <a href="05-sesiones.html" class="group block bg-white rounded-md border border-dwn-gray-3 shadow-card hover:shadow-frame hover:border-dwn-green transition-all overflow-hidden">
+        <div class="preview-shell bg-dwn-gray-4 border-b border-dwn-gray-3">
+          <iframe src="05-sesiones.html" class="preview-frame" loading="lazy" title="Sesiones preview"></iframe>
+        </div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="inline-flex items-center justify-center h-6 min-w-6 px-1.5 rounded bg-dwn-green-lt text-dwn-green text-[11px] font-bold tabular-nums">05</span>
+            <span class="text-[11px] tracking-wider uppercase font-semibold text-dwn-gray-2">Tiempo real</span>
+          </div>
+          <h3 class="text-[17px] font-bold text-dwn-ink">Sesiones Activas</h3>
+          <p class="text-[13px] text-dwn-gray-2 mt-1">7 sesiones en vivo, countdowns con alerta en rojo y modal de confirmación para revocar.</p>
+          <div class="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-dwn-green group-hover:text-dwn-green-dk">
+            Abrir pantalla <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </div>
+        </div>
+      </a>
+
+      <!-- 06 CONVERSACIONES -->
+      <a href="06-conversaciones.html" class="group block bg-white rounded-md border border-dwn-gray-3 shadow-card hover:shadow-frame hover:border-dwn-green transition-all overflow-hidden">
+        <div class="preview-shell bg-dwn-gray-4 border-b border-dwn-gray-3">
+          <iframe src="06-conversaciones.html" class="preview-frame" loading="lazy" title="Conversaciones preview"></iframe>
+        </div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="inline-flex items-center justify-center h-6 min-w-6 px-1.5 rounded bg-dwn-green-lt text-dwn-green text-[11px] font-bold tabular-nums">06</span>
+            <span class="text-[11px] tracking-wider uppercase font-semibold text-dwn-gray-2">Auditoría</span>
+          </div>
+          <h3 class="text-[17px] font-bold text-dwn-ink">Conversaciones</h3>
+          <p class="text-[13px] text-dwn-gray-2 mt-1">Búsqueda por cédula + chat estilo WhatsApp con tags de acción del bot (consultar_bd, etc.).</p>
+          <div class="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-dwn-green group-hover:text-dwn-green-dk">
+            Abrir pantalla <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- DESIGN SYSTEM -->
+  <section id="sistema" class="bg-white border-y border-dwn-gray-3">
+    <div class="max-w-[1280px] mx-auto px-10 py-14">
+
+      <div class="flex items-end justify-between mb-8 flex-wrap gap-3">
+        <div>
+          <div class="flex items-center gap-3 mb-2">
+            <div class="h-px w-8 bg-dwn-gold"></div>
+            <span class="text-[11px] tracking-[0.22em] font-semibold text-dwn-gold-dk uppercase">Sistema de diseño</span>
+          </div>
+          <h2 class="text-[28px] font-bold tracking-tight text-dwn-ink">Decisiones y componentes</h2>
+          <p class="text-[14px] text-dwn-gray-2 mt-1">Lo que extraje como sistema reutilizable para pasar a implementación React.</p>
+        </div>
+      </div>
+
+      <!-- Color palette -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <div class="lg:col-span-3">
+          <h3 class="text-[15px] font-semibold text-dwn-ink mb-3">Paleta corporativa</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+            <div class="swatch h-20 rounded-md" style="background:#275937" data-label="#275937"></div>
+            <div class="swatch h-20 rounded-md" style="background:#1A3E25" data-label="#1A3E25"></div>
+            <div class="swatch dark h-20 rounded-md border border-dwn-gray-3" style="background:#E8F1EA" data-label="#E8F1EA"></div>
+            <div class="swatch dark h-20 rounded-md" style="background:#FFB612" data-label="#FFB612"></div>
+            <div class="swatch h-20 rounded-md" style="background:#D99800" data-label="#D99800"></div>
+            <div class="swatch dark h-20 rounded-md border border-dwn-gray-3" style="background:#FFF4D1" data-label="#FFF4D1"></div>
+            <div class="swatch h-20 rounded-md" style="background:#2563EB" data-label="#2563EB"></div>
+            <div class="swatch h-20 rounded-md" style="background:#DC2626" data-label="#DC2626"></div>
+            <div class="swatch dark h-20 rounded-md border border-dwn-gray-3" style="background:#FFFFFF" data-label="#FFFFFF"></div>
+            <div class="swatch dark h-20 rounded-md border border-dwn-gray-3" style="background:#F5F7FA" data-label="#F5F7FA"></div>
+            <div class="swatch dark h-20 rounded-md border border-dwn-gray-3" style="background:#E5E9F0" data-label="#E5E9F0"></div>
+            <div class="swatch h-20 rounded-md" style="background:#6B7280" data-label="#6B7280"></div>
+            <div class="swatch h-20 rounded-md" style="background:#1F2937" data-label="#1F2937"></div>
+            <div class="swatch h-20 rounded-md" style="background:#111827" data-label="#111827"></div>
+            <div class="swatch dark h-20 rounded-md border border-dwn-gray-3" style="background:#DBEAFE" data-label="#DBEAFE"></div>
+            <div class="swatch dark h-20 rounded-md border border-dwn-gray-3" style="background:#FEE2E2" data-label="#FEE2E2"></div>
+          </div>
+        </div>
+
+        <!-- typography -->
+        <div>
+          <h3 class="text-[15px] font-semibold text-dwn-ink mb-3">Tipografía</h3>
+          <div class="rounded-md border border-dwn-gray-3 p-5 space-y-3">
+            <div>
+              <div class="text-[10.5px] uppercase tracking-wider font-semibold text-dwn-gray-2">Inter Bold · 26/32</div>
+              <div class="text-[26px] font-bold text-dwn-ink">Titular principal</div>
+            </div>
+            <div>
+              <div class="text-[10.5px] uppercase tracking-wider font-semibold text-dwn-gray-2">Inter Semibold · 16/24</div>
+              <div class="text-[16px] font-semibold text-dwn-ink">Sub-titular sección</div>
+            </div>
+            <div>
+              <div class="text-[10.5px] uppercase tracking-wider font-semibold text-dwn-gray-2">Inter Regular · 14/20</div>
+              <div class="text-[14px] text-dwn-ink-2">Texto de cuerpo, ideal para tablas y formularios.</div>
+            </div>
+            <div>
+              <div class="text-[10.5px] uppercase tracking-wider font-semibold text-dwn-gray-2">Inter Semibold · 11/16 · tracking 0.22em</div>
+              <div class="text-[11px] tracking-[0.22em] uppercase font-semibold text-dwn-gold-dk">Eyebrow institucional</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- badges -->
+        <div>
+          <h3 class="text-[15px] font-semibold text-dwn-ink mb-3">Badges de estado</h3>
+          <div class="rounded-md border border-dwn-gray-3 p-5 space-y-2.5">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-gold-dk bg-dwn-gold-lt">
+              <span class="h-1.5 w-1.5 rounded-full bg-dwn-gold"></span>PENDIENTE
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-info bg-dwn-info-lt">
+              <span class="h-1.5 w-1.5 rounded-full bg-dwn-info"></span>EN PROCESO
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-green bg-dwn-green-lt">
+              <span class="h-1.5 w-1.5 rounded-full bg-dwn-green"></span>COMPLETADA
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 py-1 rounded text-dwn-danger bg-dwn-danger-lt">
+              <span class="h-1.5 w-1.5 rounded-full bg-dwn-danger"></span>RECHAZADA
+            </span>
+            <div class="pt-2 text-[12px] text-dwn-gray-2">Pill rounded, dot, peso 600, tracking-wide, mayúsculas.</div>
+          </div>
+        </div>
+
+        <!-- buttons -->
+        <div>
+          <h3 class="text-[15px] font-semibold text-dwn-ink mb-3">Botones</h3>
+          <div class="rounded-md border border-dwn-gray-3 p-5 space-y-3">
+            <button class="h-10 px-4 inline-flex items-center gap-2 rounded-md bg-dwn-green hover:bg-dwn-green-dk text-white text-[13px] font-semibold w-full justify-center">Botón primario</button>
+            <button class="h-10 px-4 inline-flex items-center gap-2 rounded-md border border-dwn-green text-dwn-green text-[13px] font-semibold w-full justify-center hover:bg-dwn-green hover:text-white">Botón secundario</button>
+            <button class="h-10 px-4 inline-flex items-center gap-2 rounded-md bg-dwn-gold hover:bg-dwn-gold-dk text-dwn-green-dk text-[13px] font-bold w-full justify-center">CTA destacado (acción final)</button>
+            <button class="h-10 px-4 inline-flex items-center gap-2 rounded-md bg-dwn-danger hover:brightness-90 text-white text-[13px] font-semibold w-full justify-center">Acción destructiva</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reusable components list -->
+      <div class="mt-12">
+        <h3 class="text-[15px] font-semibold text-dwn-ink mb-3">Componentes reutilizables identificados</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+
+          <div class="rounded-md border border-dwn-gray-3 p-4">
+            <div class="flex items-center gap-2 mb-1">
+              <div class="h-7 w-7 rounded-md bg-dwn-green-lt text-dwn-green grid place-items-center"><i data-lucide="panel-left" class="w-4 h-4"></i></div>
+              <div class="text-[13.5px] font-semibold text-dwn-ink">&lt;Sidebar /&gt;</div>
+            </div>
+            <p class="text-[12.5px] text-dwn-gray-2">Verde institucional, logo, nav con item activo (borde dorado), badges de contadores, footer con logout.</p>
+          </div>
+
+          <div class="rounded-md border border-dwn-gray-3 p-4">
+            <div class="flex items-center gap-2 mb-1">
+              <div class="h-7 w-7 rounded-md bg-dwn-green-lt text-dwn-green grid place-items-center"><i data-lucide="panel-top" class="w-4 h-4"></i></div>
+              <div class="text-[13.5px] font-semibold text-dwn-ink">&lt;AppHeader /&gt;</div>
+            </div>
+            <p class="text-[12.5px] text-dwn-gray-2">Breadcrumb, búsqueda global ⌘K, notificaciones, avatar + rol badge (ADMIN/VIEWER).</p>
+          </div>
+
+          <div class="rounded-md border border-dwn-gray-3 p-4">
+            <div class="flex items-center gap-2 mb-1">
+              <div class="h-7 w-7 rounded-md bg-dwn-green-lt text-dwn-green grid place-items-center"><i data-lucide="layout-grid" class="w-4 h-4"></i></div>
+              <div class="text-[13.5px] font-semibold text-dwn-ink">&lt;KpiCard /&gt;</div>
+            </div>
+            <p class="text-[12.5px] text-dwn-gray-2">Icono coloreado + valor + variación + footer (link, progreso o leyenda).</p>
+          </div>
+
+          <div class="rounded-md border border-dwn-gray-3 p-4">
+            <div class="flex items-center gap-2 mb-1">
+              <div class="h-7 w-7 rounded-md bg-dwn-green-lt text-dwn-green grid place-items-center"><i data-lucide="badge-check" class="w-4 h-4"></i></div>
+              <div class="text-[13.5px] font-semibold text-dwn-ink">&lt;StatusBadge /&gt;</div>
+            </div>
+            <p class="text-[12.5px] text-dwn-gray-2">4 variantes (pendiente / proceso / completada / rechazada) + tamaños sm/md.</p>
+          </div>
+
+          <div class="rounded-md border border-dwn-gray-3 p-4">
+            <div class="flex items-center gap-2 mb-1">
+              <div class="h-7 w-7 rounded-md bg-dwn-green-lt text-dwn-green grid place-items-center"><i data-lucide="user" class="w-4 h-4"></i></div>
+              <div class="text-[13.5px] font-semibold text-dwn-ink">&lt;Avatar /&gt;</div>
+            </div>
+            <p class="text-[12.5px] text-dwn-gray-2">Iniciales sobre verde, tamaños sm/md/lg, opcional anillo dorado para admin/usuario actual.</p>
+          </div>
+
+          <div class="rounded-md border border-dwn-gray-3 p-4">
+            <div class="flex items-center gap-2 mb-1">
+              <div class="h-7 w-7 rounded-md bg-dwn-green-lt text-dwn-green grid place-items-center"><i data-lucide="table" class="w-4 h-4"></i></div>
+              <div class="text-[13.5px] font-semibold text-dwn-ink">&lt;DataTable /&gt;</div>
+            </div>
+            <p class="text-[12.5px] text-dwn-gray-2">Header gris/verde, hover verde claro, selección, sticky header, slot de acciones por fila.</p>
+          </div>
+
+          <div class="rounded-md border border-dwn-gray-3 p-4">
+            <div class="flex items-center gap-2 mb-1">
+              <div class="h-7 w-7 rounded-md bg-dwn-green-lt text-dwn-green grid place-items-center"><i data-lucide="filter" class="w-4 h-4"></i></div>
+              <div class="text-[13.5px] font-semibold text-dwn-ink">&lt;FilterBar /&gt;</div>
+            </div>
+            <p class="text-[12.5px] text-dwn-gray-2">Búsqueda + selects + rango de fecha + chips de estado · botón limpiar / aplicar.</p>
+          </div>
+
+          <div class="rounded-md border border-dwn-gray-3 p-4">
+            <div class="flex items-center gap-2 mb-1">
+              <div class="h-7 w-7 rounded-md bg-dwn-green-lt text-dwn-green grid place-items-center"><i data-lucide="form-input" class="w-4 h-4"></i></div>
+              <div class="text-[13.5px] font-semibold text-dwn-ink">&lt;TextField / Select /&gt;</div>
+            </div>
+            <p class="text-[12.5px] text-dwn-gray-2">Altura 40-44, icono opcional, focus ring verde 4px, etiqueta mayúscula tracking.</p>
+          </div>
+
+          <div class="rounded-md border border-dwn-gray-3 p-4">
+            <div class="flex items-center gap-2 mb-1">
+              <div class="h-7 w-7 rounded-md bg-dwn-green-lt text-dwn-green grid place-items-center"><i data-lucide="upload-cloud" class="w-4 h-4"></i></div>
+              <div class="text-[13.5px] font-semibold text-dwn-ink">&lt;PdfDropzone /&gt;</div>
+            </div>
+            <p class="text-[12.5px] text-dwn-gray-2">Borde punteado verde, área de drop, estado vacío / con archivo + preview thumbnail.</p>
+          </div>
+
+          <div class="rounded-md border border-dwn-gray-3 p-4">
+            <div class="flex items-center gap-2 mb-1">
+              <div class="h-7 w-7 rounded-md bg-dwn-green-lt text-dwn-green grid place-items-center"><i data-lucide="history" class="w-4 h-4"></i></div>
+              <div class="text-[13.5px] font-semibold text-dwn-ink">&lt;Timeline /&gt;</div>
+            </div>
+            <p class="text-[12.5px] text-dwn-gray-2">Línea vertical + nodos circulares por evento + meta (autor, momento).</p>
+          </div>
+
+          <div class="rounded-md border border-dwn-gray-3 p-4">
+            <div class="flex items-center gap-2 mb-1">
+              <div class="h-7 w-7 rounded-md bg-dwn-green-lt text-dwn-green grid place-items-center"><i data-lucide="message-circle" class="w-4 h-4"></i></div>
+              <div class="text-[13.5px] font-semibold text-dwn-ink">&lt;ChatBubble /&gt;</div>
+            </div>
+            <p class="text-[12.5px] text-dwn-gray-2">Variantes: empleado (izq, blanco) / bot (der, verde claro) · meta de acción ejecutada.</p>
+          </div>
+
+          <div class="rounded-md border border-dwn-gray-3 p-4">
+            <div class="flex items-center gap-2 mb-1">
+              <div class="h-7 w-7 rounded-md bg-dwn-green-lt text-dwn-green grid place-items-center"><i data-lucide="square-stack" class="w-4 h-4"></i></div>
+              <div class="text-[13.5px] font-semibold text-dwn-ink">&lt;ConfirmationModal /&gt;</div>
+            </div>
+            <p class="text-[12.5px] text-dwn-gray-2">Overlay + tarjeta con barra de color superior según severidad (rojo / dorado / verde).</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Decisiones de tono -->
+      <div class="mt-12 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="rounded-md border border-dwn-gray-3 p-5">
+          <h3 class="text-[15px] font-semibold text-dwn-ink mb-3 flex items-center gap-2"><i data-lucide="palette" class="w-4 h-4 text-dwn-green"></i> Decisiones de identidad</h3>
+          <ul class="text-[13px] text-dwn-ink-2 space-y-2.5 list-disc pl-5 marker:text-dwn-gold">
+            <li>El <span class="font-semibold">amarillo</span> se usa solo como acento (líneas decorativas, eyebrows, badges PENDIENTE, item activo del sidebar y <span class="font-semibold">CTA de "Enviar PDF"</span> como acción final).</li>
+            <li>El <span class="font-semibold">verde institucional</span> domina sidebar, headers, botones primarios, branding y hovers de tabla.</li>
+            <li>Línea dorada de 3px en el tope del sidebar y del modal — refuerza el branding sin ser invasiva.</li>
+            <li>Tipografía Inter con weights 400/500/600/700. Titulares 600/700, tracking-tight; eyebrows con tracking expandido 0.22em.</li>
+            <li>Esquinas rounded-md (6px), sombras suaves de 2 capas, sin gradientes agresivos ni glassmorphism.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-md border border-dwn-gray-3 p-5">
+          <h3 class="text-[15px] font-semibold text-dwn-ink mb-3 flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-dwn-green"></i> Comportamiento por rol</h3>
+          <div class="space-y-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="inline-flex items-center gap-1 px-1.5 py-px rounded bg-dwn-green-lt text-dwn-green font-bold text-[10.5px]">
+                  <i data-lucide="shield-check" class="w-3 h-3"></i>ADMIN
+                </span>
+                <span class="text-[12.5px] font-semibold text-dwn-ink">Acceso total</span>
+              </div>
+              <p class="text-[12.5px] text-dwn-gray-2">Ve y modifica todo: cambia estados, sube/envía PDFs, revoca sesiones, agrega notas.</p>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="inline-flex items-center gap-1 px-1.5 py-px rounded bg-dwn-gray-4 text-dwn-gray-2 font-bold text-[10.5px]">
+                  <i data-lucide="eye" class="w-3 h-3"></i>VIEWER
+                </span>
+                <span class="text-[12.5px] font-semibold text-dwn-ink">Solo lectura</span>
+              </div>
+              <p class="text-[12.5px] text-dwn-gray-2">Los botones de acción (Cambiar estado, Enviar, Revocar, Agregar nota) se ocultan o quedan deshabilitados con tooltip explicativo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pendientes y próximos pasos -->
+      <div class="mt-8 rounded-md border border-dwn-gold/40 bg-dwn-gold-lt/40 p-5">
+        <h3 class="text-[15px] font-semibold text-dwn-ink mb-2 flex items-center gap-2"><i data-lucide="list-checks" class="w-4 h-4 text-dwn-gold-dk"></i> Pendientes / próximos pasos</h3>
+        <ol class="text-[13px] text-dwn-ink-2 space-y-1.5 list-decimal pl-5 marker:text-dwn-gold-dk marker:font-bold">
+          <li><span class="font-semibold">Logo reverse:</span> reemplazar el placeholder de texto blanco "DOMINICAN WATCHMAN" por el archivo oficial cuando esté disponible.</li>
+          <li><span class="font-semibold">Aprobación visual</span> de las 6 pantallas antes de pasar a React.</li>
+          <li><span class="font-semibold">Estados vacíos:</span> diseñar vistas para "sin solicitudes", "sin sesiones activas" y "empleado no encontrado" en la búsqueda por cédula.</li>
+          <li><span class="font-semibold">Pantalla viewer:</span> capturas de cómo se ven las mismas vistas para un rol viewer (acciones deshabilitadas).</li>
+          <li><span class="font-semibold">Responsive:</span> los mockups están pensados para desktop ≥1280px. Definir si necesitamos tablet/mobile en esta fase.</li>
+        </ol>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="bg-dwn-green text-white/70">
+    <div class="max-w-[1280px] mx-auto px-10 py-6 flex items-center justify-between text-[12px]">
+      <div>© 2025 Dominican Watchman National · Portal RHRobot v1.0 — Mockups visuales</div>
+      <div class="text-dwn-gold/80">Diseño pre-implementación</div>
+    </div>
+  </footer>
+
+  <script>lucide.createIcons();</script>
+</body>
+</html>

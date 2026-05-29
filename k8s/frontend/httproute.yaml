@@ -1,0 +1,24 @@
+# HTTPRoute para chatbot-qa.dwn.com.do → chatbot-frontend-service
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: chatbot-frontend
+  namespace: chatbot-qa
+spec:
+  parentRefs:
+    - name: nginx-gateway
+      namespace: gateway
+      sectionName: http
+    - name: nginx-gateway
+      namespace: gateway
+      sectionName: https
+  hostnames:
+    - chatbot-qa.dwn.com.do
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: chatbot-frontend-service
+          port: 80

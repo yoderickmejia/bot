@@ -1,0 +1,89 @@
+name: chatbot-dwn
+
+# Stack completo dev/QA: postgres + backend (FastAPI) + frontend (Next.js standalone).
+# Ollama se asume externo: configurá OLLAMA_URL en backend/.env apuntando al host
+# correcto (ej: http://host.docker.internal:11434 en macOS/Windows, IP del host en
+# Linux, o la URL del Service de K8s expuesto via port-forward).
+
+services:
+  # ─── PostgreSQL ────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: chatbot-postgres
+    environment:
+      POSTGRES_DB: chatbot_dwn
+      POSTGRES_USER: chatbot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chatbot_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chatbot -d chatbot_dwn"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ─── Backend FastAPI ───────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: chatbot-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    environment:
+      # Override del POSTGRES_URL para usar el service DNS de compose
+      POSTGRES_URL: postgresql+asyncpg://chatbot:${POSTGRES_PASSWORD:-chatbot_dev_password}@postgres:5432/chatbot_dwn
+      # En containers el front consume /api/* desde mismo origen; el origen
+      # interno desde el browser es siempre http://localhost:3000
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
+      # En dev local sin TLS, las cookies van sobre HTTP
+      COOKIE_SECURE: "false"
+      # Persistencia de PDFs subidos por admins
+      PDF_STORAGE_PATH: /app/pdfs
+    volumes:
+      # Hot-reload: monta el código fuente para que --reload tome cambios
+      - ./backend:/app
+      # PDFs persisten entre rebuilds
+      - pdf_storage:/app/pdfs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Aplica migraciones automáticamente al iniciar, luego arranca uvicorn
+    command: >
+      sh -c "
+        echo '[entrypoint] aplicando migraciones alembic...' &&
+        alembic upgrade head &&
+        echo '[entrypoint] iniciando uvicorn en :8000...' &&
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+      "
+    restart: unless-stopped
+
+  # ─── Frontend Next.js (standalone) ─────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        BACKEND_URL: http://backend:8000
+    container_name: chatbot-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      # next.config.mjs lee BACKEND_URL para el rewrite de /api/* → backend.
+      # Esto preserva el mismo-origen requerido por la cookie httpOnly.
+      BACKEND_URL: http://backend:8000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  pdf_storage:
+    driver: local

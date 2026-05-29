@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: chatbot-config
+  namespace: chatbot-qa
+data:
+  # SQL Server externo (qa_eikon_lab read-only)
+  SQLSERVER_PORT: "31433"
+  SQLSERVER_DATABASE: "qa_eikon_lab"
+
+  # Ollama (ClusterIP interno)
+  OLLAMA_URL: "http://ollama-service:11434"
+  OLLAMA_MODEL: "mistral"
+  OLLAMA_TIMEOUT: "30"
+
+  # JWT
+  JWT_ALGORITHM: "HS256"
+  JWT_EXPIRE_MINUTES: "480"
+
+  # Cookie de auth (HTTPS en QA, secure=true)
+  COOKIE_NAME: "dwn_auth"
+  COOKIE_SECURE: "true"
+
+  # App
+  APP_ENV: "qa"
+  LOG_LEVEL: "INFO"
+
+  # CORS: reemplazar por el dominio QA real del frontend
+  FRONTEND_ORIGIN: "https://chatbot-qa.dwn.com.do"

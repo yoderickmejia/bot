@@ -1,0 +1,9 @@
+{
+  "extends": ["next/core-web-vitals", "next/typescript"],
+  "rules": {
+    "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+    "@typescript-eslint/no-explicit-any": "error",
+    "react/jsx-curly-brace-presence": ["warn", { "props": "never", "children": "never" }]
+  },
+  "ignorePatterns": ["design/", "node_modules/", ".next/"]
+}

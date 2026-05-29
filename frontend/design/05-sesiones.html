@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sesiones activas · Portal RHRobot · Dominican Watchman</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>
+  tailwind.config = {
+    theme:{extend:{
+      fontFamily:{sans:['Inter','ui-sans-serif','system-ui','sans-serif']},
+      colors:{dwn:{
+        green:'#275937','green-dk':'#1A3E25','green-lt':'#E8F1EA',
+        gold:'#FFB612','gold-dk':'#D99800','gold-lt':'#FFF4D1',
+        info:'#2563EB','info-lt':'#DBEAFE',
+        danger:'#DC2626','danger-lt':'#FEE2E2','danger-dk':'#B91C1C',
+        ink:'#111827','ink-2':'#1F2937',
+        'gray-2':'#6B7280','gray-3':'#E5E9F0','gray-4':'#F5F7FA',
+      }},
+      boxShadow:{'card':'0 1px 2px rgba(17,24,39,0.04), 0 8px 24px -12px rgba(17,24,39,0.10)','modal':'0 24px 64px -16px rgba(17,24,39,0.30)'}
+    }}
+  }
+</script>
+<style>
+  html,body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .nav-item{position:relative}
+  .nav-item.active{background:rgba(255,255,255,0.06)}
+  .nav-item.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:#FFB612;border-radius:0 2px 2px 0}
+  tbody tr:hover td{background:#E8F1EA}
+  @keyframes pulse-dot { 0%,100% { opacity: 1 } 50% { opacity: .5 } }
+  .live-dot { animation: pulse-dot 1.5s ease-in-out infinite }
+  /* hide modal initially */
+  #revoke-modal[aria-hidden="true"]{display:none}
+</style>
+</head>
+<body class="min-h-screen bg-dwn-gray-4 text-dwn-ink-2" data-screen-label="05 Sesiones Activas">
+
+  <div class="flex min-h-screen">
+    <!-- SIDEBAR -->
+    <aside class="w-[244px] shrink-0 bg-dwn-green text-white flex flex-col relative">
+      <div class="absolute top-0 left-0 right-0 h-[3px] bg-dwn-gold"></div>
+      <div class="px-5 pt-7 pb-6 flex items-center gap-3">
+        <div class="h-10 w-10 overflow-hidden flex items-center justify-start">
+          <img src="assets/dwn-logo.png" alt="" aria-hidden="true" class="h-10 w-auto max-w-none" style="object-position:left center;object-fit:contain"/>
+        </div>
+        <div class="leading-tight">
+          <div class="text-[14px] font-bold tracking-tight">DOMINICAN</div>
+          <div class="text-[14px] font-bold tracking-tight -mt-0.5">WATCHMAN</div>
+          <div class="mt-0.5 text-[9px] tracking-[0.22em] font-semibold text-dwn-gold uppercase">RHRobot</div>
+        </div>
+      </div>
+      <div class="px-3"><div class="h-px bg-white/10 mb-4"></div></div>
+      <nav class="px-3 flex-1 flex flex-col gap-1 text-[14px]">
+        <a href="02-dashboard.html" class="nav-item flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-md text-white/80 hover:text-white hover:bg-white/5 font-medium">
+          <i data-lucide="layout-dashboard" class="w-[18px] h-[18px]"></i><span>Dashboard</span>
+        </a>
+        <a href="03-solicitudes.html" class="nav-item flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-md text-white/80 hover:text-white hover:bg-white/5 font-medium">
+          <i data-lucide="file-text" class="w-[18px] h-[18px]"></i><span>Solicitudes</span>
+          <span class="ml-auto inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 text-[11px] font-semibold rounded-full bg-dwn-gold text-dwn-green-dk">23</span>
+        </a>
+        <a href="05-sesiones.html" class="nav-item active flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-md text-white font-medium">
+          <i data-lucide="activity" class="w-[18px] h-[18px]"></i><span>Sesiones activas</span>
+          <span class="ml-auto inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 text-[11px] font-semibold rounded-full bg-white/15 text-white">7</span>
+        </a>
+        <a href="06-conversaciones.html" class="nav-item flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-md text-white/80 hover:text-white hover:bg-white/5 font-medium">
+          <i data-lucide="message-square-text" class="w-[18px] h-[18px]"></i><span>Conversaciones</span>
+        </a>
+      </nav>
+      <div class="p-3 mt-2">
+        <div class="h-px bg-white/10 mb-3"></div>
+        <a href="01-login.html" class="flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-md text-white/75 hover:text-white hover:bg-white/5 text-[14px] font-medium">
+          <i data-lucide="log-out" class="w-[18px] h-[18px]"></i><span>Cerrar sesión</span>
+        </a>
+      </div>
+      <div class="px-5 pb-5 text-[10.5px] tracking-wider text-white/40 uppercase font-medium">v1.0.0</div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- HEADER -->
+      <header class="h-16 bg-white border-b border-dwn-gray-3 flex items-center px-8 gap-6">
+        <nav class="flex items-center gap-2 text-[13.5px] text-dwn-gray-2">
+          <i data-lucide="home" class="w-4 h-4"></i><span>Portal RHRobot</span>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+          <span class="font-semibold text-dwn-ink">Sesiones activas</span>
+        </nav>
+        <div class="ml-auto flex items-center gap-3 pl-3 border-l border-dwn-gray-3">
+          <div class="text-right leading-tight hidden sm:block">
+            <div class="text-[13.5px] font-semibold text-dwn-ink">Rafael Castillo</div>
+            <div class="flex items-center justify-end gap-1.5 text-[11.5px] text-dwn-gray-2">
+              <span class="inline-flex items-center gap-1 px-1.5 py-px rounded bg-dwn-green-lt text-dwn-green font-semibold text-[10.5px]"><i data-lucide="shield-check" class="w-3 h-3"></i>ADMIN</span>
+              <span>RRHH · Santo Domingo</span>
+            </div>
+          </div>
+          <div class="h-9 w-9 rounded-full bg-dwn-green text-white grid place-items-center text-[13px] font-semibold ring-2 ring-dwn-gold">RC</div>
+        </div>
+      </header>
+
+      <!-- CONTENT -->
+      <main class="flex-1 p-8 space-y-6">
+
+        <!-- Title -->
+        <div class="flex items-start justify-between gap-6 flex-wrap">
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-[24px] font-bold tracking-tight text-dwn-ink">Sesiones activas</h1>
+              <span class="inline-flex items-center gap-1.5 text-[12px] font-semibold text-dwn-green bg-white border border-dwn-green-lt px-2 py-0.5 rounded-full">
+                <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full rounded-full bg-dwn-green opacity-70 animate-ping"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-dwn-green"></span></span>
+                EN VIVO
+              </span>
+            </div>
+            <p class="text-[13.5px] text-dwn-gray-2 mt-1">Conversaciones de WhatsApp en curso con el chatbot RHRobot · <span class="font-semibold text-dwn-ink-2">7 sesiones activas</span> · Actualizado hace 12 s</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="h-10 px-3.5 inline-flex items-center gap-2 rounded-md border border-dwn-gray-3 bg-white text-[13px] font-medium text-dwn-ink-2 hover:bg-dwn-gray-4">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Actualizar
+            </button>
+            <button class="h-10 px-3.5 inline-flex items-center gap-2 rounded-md bg-dwn-ink hover:bg-black text-white text-[13px] font-semibold">
+              <i data-lucide="bell-ring" class="w-4 h-4"></i> Notificaciones
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini stats row -->
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-white rounded-md border border-dwn-gray-3 shadow-card p-4">
+            <div class="flex items-center gap-2 text-[11.5px] uppercase tracking-wider font-semibold text-dwn-gray-2">
+              <i data-lucide="activity" class="w-3.5 h-3.5"></i> Activas ahora
+            </div>
+            <div class="mt-2 text-[24px] font-bold text-dwn-ink leading-none">7</div>
+          </div>
+          <div class="bg-white rounded-md border border-dwn-gray-3 shadow-card p-4">
+            <div class="flex items-center gap-2 text-[11.5px] uppercase tracking-wider font-semibold text-dwn-gray-2">
+              <i data-lucide="clock-3" class="w-3.5 h-3.5"></i> Tiempo promedio
+            </div>
+            <div class="mt-2 text-[24px] font-bold text-dwn-ink leading-none">4:18</div>
+          </div>
+          <div class="bg-white rounded-md border border-dwn-gray-3 shadow-card p-4">
+            <div class="flex items-center gap-2 text-[11.5px] uppercase tracking-wider font-semibold text-dwn-danger">
+              <i data-lucide="timer-off" class="w-3.5 h-3.5"></i> Por expirar
+            </div>
+            <div class="mt-2 text-[24px] font-bold text-dwn-danger leading-none">2</div>
+          </div>
+          <div class="bg-white rounded-md border border-dwn-gray-3 shadow-card p-4">
+            <div class="flex items-center gap-2 text-[11.5px] uppercase tracking-wider font-semibold text-dwn-gray-2">
+              <i data-lucide="users" class="w-3.5 h-3.5"></i> Sesiones hoy
+            </div>
+            <div class="mt-2 text-[24px] font-bold text-dwn-ink leading-none">142</div>
+          </div>
+        </section>
+
+        <!-- Search -->
+        <div class="bg-white rounded-md border border-dwn-gray-3 shadow-card p-4">
+          <div class="flex flex-wrap items-end gap-3">
+            <div class="flex-1 min-w-[260px]">
+              <label class="block text-[11.5px] font-semibold tracking-wide uppercase text-dwn-gray-2 mb-1.5">Buscar sesión</label>
+              <div class="flex items-center gap-2 h-10 rounded-md border border-dwn-gray-3 px-3 bg-white focus-within:border-dwn-green focus-within:ring-4 focus-within:ring-dwn-green/10">
+                <i data-lucide="search" class="w-4 h-4 text-dwn-gray-2"></i>
+                <input placeholder="Buscar por teléfono o cédula (ej: +1 809 442-1786 o 001-1234567-8)" class="w-full text-[13.5px] focus:outline-none placeholder:text-dwn-gray-2/70"/>
+              </div>
+            </div>
+            <div class="w-[200px]">
+              <label class="block text-[11.5px] font-semibold tracking-wide uppercase text-dwn-gray-2 mb-1.5">Estado</label>
+              <div class="relative">
+                <select class="appearance-none w-full h-10 rounded-md border border-dwn-gray-3 bg-white px-3 pr-8 text-[13.5px] focus:outline-none focus:border-dwn-green">
+                  <option>Todas las sesiones</option><option>Por expirar (&lt; 5 min)</option><option>Recientes (&lt; 1 min)</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-dwn-gray-2 absolute right-3 top-3 pointer-events-none"></i>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 text-[12.5px] text-dwn-gray-2">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Auto-refresco cada 10s</span>
+              <span class="relative inline-block h-5 w-9 align-middle">
+                <input type="checkbox" checked class="peer absolute inset-0 opacity-0 cursor-pointer"/>
+                <span class="absolute inset-0 rounded-full bg-dwn-gray-3 peer-checked:bg-dwn-green transition-colors"></span>
+                <span class="absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sessions table -->
+        <div class="bg-white rounded-md border border-dwn-gray-3 shadow-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-[13px]">
+              <thead class="bg-dwn-gray-4 text-dwn-green">
+                <tr class="text-left border-b border-dwn-gray-3">
+                  <th class="px-4 py-3 font-semibold tracking-wide uppercase text-[11.5px] w-12"></th>
+                  <th class="px-3 py-3 font-semibold tracking-wide uppercase text-[11.5px]">Teléfono</th>
+                  <th class="px-3 py-3 font-semibold tracking-wide uppercase text-[11.5px]">Empleado</th>
+                  <th class="px-3 py-3 font-semibold tracking-wide uppercase text-[11.5px]">Cédula</th>
+                  <th class="px-3 py-3 font-semibold tracking-wide uppercase text-[11.5px]">Inicio</th>
+                  <th class="px-3 py-3 font-semibold tracking-wide uppercase text-[11.5px]">Último mensaje</th>
+                  <th class="px-3 py-3 font-semibold tracking-wide uppercase text-[11.5px]">Expira en</th>
+                  <th class="px-3 py-3 font-semibold tracking-wide uppercase text-[11.5px] text-right pr-5">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-dwn-gray-3 text-dwn-ink-2">
+
+                <!-- ROW 1: about to expire -->
+                <tr>
+                  <td class="pl-5 py-3">
+                    <span class="relative flex h-2.5 w-2.5">
+                      <span class="absolute inline-flex h-full w-full rounded-full bg-dwn-green opacity-70 animate-ping"></span>
+                      <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-dwn-green live-dot"></span>
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 tabular-nums font-semibold text-dwn-ink">+1 809 442-1786</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">JC</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Juan Carlos Pérez Rodríguez</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Oficial de Seguridad</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3 tabular-nums">001-1234567-8</td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">09:33 · 11 min</td>
+                  <td class="px-3 py-3">
+                    <div class="text-dwn-ink-2 max-w-[260px] truncate">"Sí, gracias. La necesito para BHD León."</div>
+                    <div class="text-[11.5px] text-dwn-gray-2">hace 18 s</div>
+                  </td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[12px] font-bold tabular-nums px-2 py-1 rounded text-dwn-danger bg-dwn-danger-lt">
+                      <i data-lucide="timer" class="w-3.5 h-3.5"></i> 03:42
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="06-conversaciones.html" class="h-8 px-3 inline-flex items-center gap-1.5 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="message-square-text" class="w-3.5 h-3.5"></i> Ver chat</a>
+                      <button onclick="document.getElementById('revoke-modal').setAttribute('aria-hidden','false')" class="h-8 px-3 inline-flex items-center gap-1.5 rounded-md bg-dwn-danger hover:bg-dwn-danger-dk text-white text-[12px] font-semibold">
+                        <i data-lucide="ban" class="w-3.5 h-3.5"></i> Revocar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 2: about to expire -->
+                <tr>
+                  <td class="pl-5 py-3">
+                    <span class="relative flex h-2.5 w-2.5">
+                      <span class="absolute inline-flex h-full w-full rounded-full bg-dwn-green opacity-70 animate-ping"></span>
+                      <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-dwn-green live-dot"></span>
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 tabular-nums font-semibold text-dwn-ink">+1 829 551-3094</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">MA</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">María Altagracia Fernández Santos</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Asistente Administrativo</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3 tabular-nums">402-9876543-1</td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">09:19 · 25 min</td>
+                  <td class="px-3 py-3">
+                    <div class="text-dwn-ink-2 max-w-[260px] truncate">"¿En cuánto tiempo me llega el recibo?"</div>
+                    <div class="text-[11.5px] text-dwn-gray-2">hace 1 min</div>
+                  </td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[12px] font-bold tabular-nums px-2 py-1 rounded text-dwn-danger bg-dwn-danger-lt">
+                      <i data-lucide="timer" class="w-3.5 h-3.5"></i> 04:18
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="06-conversaciones.html" class="h-8 px-3 inline-flex items-center gap-1.5 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="message-square-text" class="w-3.5 h-3.5"></i> Ver chat</a>
+                      <button onclick="document.getElementById('revoke-modal').setAttribute('aria-hidden','false')" class="h-8 px-3 inline-flex items-center gap-1.5 rounded-md bg-dwn-danger hover:bg-dwn-danger-dk text-white text-[12px] font-semibold">
+                        <i data-lucide="ban" class="w-3.5 h-3.5"></i> Revocar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 3 -->
+                <tr>
+                  <td class="pl-5 py-3"><span class="relative flex h-2.5 w-2.5"><span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-dwn-green"></span></span></td>
+                  <td class="px-3 py-3 tabular-nums font-semibold text-dwn-ink">+1 809 712-5439</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">JM</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">José Manuel Reyes García</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Supervisor de Ruta</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3 tabular-nums">031-5478921-3</td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">09:42 · 2 min</td>
+                  <td class="px-3 py-3">
+                    <div class="text-dwn-ink-2 max-w-[260px] truncate">"Necesito una carta de salario"</div>
+                    <div class="text-[11.5px] text-dwn-gray-2">hace 8 s</div>
+                  </td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[12px] font-bold tabular-nums px-2 py-1 rounded text-dwn-green bg-dwn-green-lt">
+                      <i data-lucide="timer" class="w-3.5 h-3.5"></i> 27:33
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="06-conversaciones.html" class="h-8 px-3 inline-flex items-center gap-1.5 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="message-square-text" class="w-3.5 h-3.5"></i> Ver chat</a>
+                      <button onclick="document.getElementById('revoke-modal').setAttribute('aria-hidden','false')" class="h-8 px-3 inline-flex items-center gap-1.5 rounded-md bg-white border border-dwn-danger/30 text-dwn-danger text-[12px] font-semibold hover:bg-dwn-danger hover:text-white">
+                        <i data-lucide="ban" class="w-3.5 h-3.5"></i> Revocar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 4 -->
+                <tr>
+                  <td class="pl-5 py-3"><span class="relative flex h-2.5 w-2.5"><span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-dwn-green"></span></span></td>
+                  <td class="px-3 py-3 tabular-nums font-semibold text-dwn-ink">+1 849 308-7621</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">AM</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Ana Mercedes Polanco Núñez</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Coordinadora de Operaciones</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3 tabular-nums">224-1098765-4</td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">09:38 · 6 min</td>
+                  <td class="px-3 py-3">
+                    <div class="text-dwn-ink-2 max-w-[260px] truncate">"Es para una certificación de ingresos."</div>
+                    <div class="text-[11.5px] text-dwn-gray-2">hace 45 s</div>
+                  </td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[12px] font-bold tabular-nums px-2 py-1 rounded text-dwn-green bg-dwn-green-lt">
+                      <i data-lucide="timer" class="w-3.5 h-3.5"></i> 23:51
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="06-conversaciones.html" class="h-8 px-3 inline-flex items-center gap-1.5 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="message-square-text" class="w-3.5 h-3.5"></i> Ver chat</a>
+                      <button onclick="document.getElementById('revoke-modal').setAttribute('aria-hidden','false')" class="h-8 px-3 inline-flex items-center gap-1.5 rounded-md bg-white border border-dwn-danger/30 text-dwn-danger text-[12px] font-semibold hover:bg-dwn-danger hover:text-white">
+                        <i data-lucide="ban" class="w-3.5 h-3.5"></i> Revocar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 5 -->
+                <tr>
+                  <td class="pl-5 py-3"><span class="relative flex h-2.5 w-2.5"><span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-dwn-green"></span></span></td>
+                  <td class="px-3 py-3 tabular-nums font-semibold text-dwn-ink">+1 809 226-4471</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">RE</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Rafael Eduardo Castillo Vargas</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Conductor de Blindado</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3 tabular-nums">117-3456789-0</td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">09:31 · 13 min</td>
+                  <td class="px-3 py-3">
+                    <div class="text-dwn-ink-2 max-w-[260px] truncate">"Listo, espero el volante."</div>
+                    <div class="text-[11.5px] text-dwn-gray-2">hace 2 min</div>
+                  </td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[12px] font-bold tabular-nums px-2 py-1 rounded text-dwn-gold-dk bg-dwn-gold-lt">
+                      <i data-lucide="timer" class="w-3.5 h-3.5"></i> 16:42
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="06-conversaciones.html" class="h-8 px-3 inline-flex items-center gap-1.5 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="message-square-text" class="w-3.5 h-3.5"></i> Ver chat</a>
+                      <button onclick="document.getElementById('revoke-modal').setAttribute('aria-hidden','false')" class="h-8 px-3 inline-flex items-center gap-1.5 rounded-md bg-white border border-dwn-danger/30 text-dwn-danger text-[12px] font-semibold hover:bg-dwn-danger hover:text-white">
+                        <i data-lucide="ban" class="w-3.5 h-3.5"></i> Revocar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 6 -->
+                <tr>
+                  <td class="pl-5 py-3"><span class="relative flex h-2.5 w-2.5"><span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-dwn-green"></span></span></td>
+                  <td class="px-3 py-3 tabular-nums font-semibold text-dwn-ink">+1 829 117-8853</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">CN</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Carmen Nicole Espinosa Almonte</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Custodio de Valores</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3 tabular-nums">402-4455667-8</td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">09:28 · 16 min</td>
+                  <td class="px-3 py-3">
+                    <div class="text-dwn-ink-2 max-w-[260px] truncate">"Sí, mi cédula es 402-4455667-8."</div>
+                    <div class="text-[11.5px] text-dwn-gray-2">hace 3 min</div>
+                  </td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[12px] font-bold tabular-nums px-2 py-1 rounded text-dwn-gold-dk bg-dwn-gold-lt">
+                      <i data-lucide="timer" class="w-3.5 h-3.5"></i> 13:08
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="06-conversaciones.html" class="h-8 px-3 inline-flex items-center gap-1.5 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="message-square-text" class="w-3.5 h-3.5"></i> Ver chat</a>
+                      <button onclick="document.getElementById('revoke-modal').setAttribute('aria-hidden','false')" class="h-8 px-3 inline-flex items-center gap-1.5 rounded-md bg-white border border-dwn-danger/30 text-dwn-danger text-[12px] font-semibold hover:bg-dwn-danger hover:text-white">
+                        <i data-lucide="ban" class="w-3.5 h-3.5"></i> Revocar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ROW 7 -->
+                <tr>
+                  <td class="pl-5 py-3"><span class="relative flex h-2.5 w-2.5"><span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-dwn-green"></span></span></td>
+                  <td class="px-3 py-3 tabular-nums font-semibold text-dwn-ink">+1 809 663-2914</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-7 w-7 rounded-full bg-dwn-green text-white grid place-items-center text-[10.5px] font-semibold">VH</div>
+                      <div class="leading-tight">
+                        <div class="font-semibold text-dwn-ink">Víctor Hugo Marte Acosta</div>
+                        <div class="text-[11.5px] text-dwn-gray-2">Oficial de Protección Ejecutiva</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3 tabular-nums">056-9988776-2</td>
+                  <td class="px-3 py-3 tabular-nums text-dwn-gray-2">09:21 · 23 min</td>
+                  <td class="px-3 py-3">
+                    <div class="text-dwn-ink-2 max-w-[260px] truncate">"Buenos días, ¿puedo pedir un volante de pago?"</div>
+                    <div class="text-[11.5px] text-dwn-gray-2">hace 6 min</div>
+                  </td>
+                  <td class="px-3 py-3">
+                    <span class="inline-flex items-center gap-1.5 text-[12px] font-bold tabular-nums px-2 py-1 rounded text-dwn-gold-dk bg-dwn-gold-lt">
+                      <i data-lucide="timer" class="w-3.5 h-3.5"></i> 06:24
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-right pr-5">
+                    <div class="inline-flex items-center gap-1">
+                      <a href="06-conversaciones.html" class="h-8 px-3 inline-flex items-center gap-1.5 rounded-md border border-dwn-green text-dwn-green text-[12px] font-semibold hover:bg-dwn-green hover:text-white whitespace-nowrap"><i data-lucide="message-square-text" class="w-3.5 h-3.5"></i> Ver chat</a>
+                      <button onclick="document.getElementById('revoke-modal').setAttribute('aria-hidden','false')" class="h-8 px-3 inline-flex items-center gap-1.5 rounded-md bg-white border border-dwn-danger/30 text-dwn-danger text-[12px] font-semibold hover:bg-dwn-danger hover:text-white">
+                        <i data-lucide="ban" class="w-3.5 h-3.5"></i> Revocar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+
+          <div class="px-5 py-3.5 border-t border-dwn-gray-3 bg-white flex items-center justify-between">
+            <div class="text-[12.5px] text-dwn-gray-2 flex items-center gap-2">
+              <i data-lucide="info" class="w-3.5 h-3.5"></i>
+              Las sesiones expiran automáticamente tras 30 minutos sin actividad.
+            </div>
+            <div class="text-[12.5px] text-dwn-gray-2">Sincronizado · <span class="font-semibold text-dwn-ink-2">hace 12 s</span></div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ============== REVOKE MODAL ============== -->
+  <div id="revoke-modal" aria-hidden="true" class="fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-dwn-ink/60 backdrop-blur-[2px]" onclick="document.getElementById('revoke-modal').setAttribute('aria-hidden','true')"></div>
+    <div class="relative h-full grid place-items-center p-4">
+      <div class="bg-white rounded-md shadow-modal w-full max-w-[480px] overflow-hidden">
+        <div class="h-1 bg-dwn-danger"></div>
+        <div class="p-6">
+          <div class="flex items-start gap-4">
+            <div class="h-11 w-11 rounded-md bg-dwn-danger-lt text-dwn-danger grid place-items-center shrink-0">
+              <i data-lucide="ban" class="w-5 h-5"></i>
+            </div>
+            <div class="flex-1">
+              <h3 class="text-[17px] font-bold text-dwn-ink">Revocar sesión activa</h3>
+              <p class="text-[13.5px] text-dwn-gray-2 mt-1">
+                Está a punto de cerrar la sesión de WhatsApp de
+                <span class="font-semibold text-dwn-ink-2">Juan Carlos Pérez Rodríguez</span>.
+                Esta acción no se puede deshacer.
+              </p>
+            </div>
+            <button onclick="document.getElementById('revoke-modal').setAttribute('aria-hidden','true')" class="h-8 w-8 grid place-items-center rounded-md text-dwn-gray-2 hover:bg-dwn-gray-4"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+
+          <div class="mt-5 rounded-md bg-dwn-gray-4 border border-dwn-gray-3 p-4 space-y-2 text-[13px]">
+            <div class="flex items-center justify-between">
+              <span class="text-dwn-gray-2">Teléfono</span>
+              <span class="font-semibold text-dwn-ink tabular-nums">+1 809 442-1786</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-dwn-gray-2">Cédula</span>
+              <span class="font-semibold text-dwn-ink tabular-nums">001-1234567-8</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-dwn-gray-2">Tiempo activo</span>
+              <span class="font-semibold text-dwn-ink">11 min</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-dwn-gray-2">Mensajes intercambiados</span>
+              <span class="font-semibold text-dwn-ink">14</span>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <label class="block text-[12.5px] font-semibold text-dwn-ink-2 mb-1.5">Motivo de la revocación <span class="text-dwn-gray-2 font-normal">(opcional)</span></label>
+            <div class="rounded-md border border-dwn-gray-3 focus-within:border-dwn-green focus-within:ring-4 focus-within:ring-dwn-green/10">
+              <textarea rows="2" class="block w-full px-3 py-2 text-[13.5px] resize-none focus:outline-none placeholder:text-dwn-gray-2/70" placeholder="Ej: sospecha de uso indebido, número erróneo, etc."></textarea>
+            </div>
+          </div>
+
+          <div class="mt-3 flex items-start gap-2 text-[12px] text-dwn-gray-2">
+            <i data-lucide="info" class="w-3.5 h-3.5 mt-0.5"></i>
+            La acción quedará registrada en la bitácora a nombre de <span class="font-semibold text-dwn-ink-2">Rafael Castillo</span>.
+          </div>
+        </div>
+
+        <div class="px-6 py-4 bg-dwn-gray-4/60 border-t border-dwn-gray-3 flex items-center justify-end gap-2">
+          <button onclick="document.getElementById('revoke-modal').setAttribute('aria-hidden','true')" class="h-10 px-4 rounded-md border border-dwn-gray-3 bg-white text-[13px] font-semibold text-dwn-ink-2 hover:bg-dwn-gray-4">
+            Cancelar
+          </button>
+          <button class="h-10 px-4 rounded-md bg-dwn-danger hover:bg-dwn-danger-dk text-white text-[13px] font-bold inline-flex items-center gap-2 shadow-card">
+            <i data-lucide="ban" class="w-4 h-4"></i> Sí, revocar sesión
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>lucide.createIcons();</script>
+</body>
+</html>
