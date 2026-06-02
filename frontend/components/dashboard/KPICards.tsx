@@ -187,7 +187,7 @@ function KPIEmpleados({ total }: { total: number }) {
       </div>
       <div className="mt-4 h-px bg-dwn-gray-3" />
       <div className="mt-3 text-[11.5px] text-dwn-gray-2">
-        Origen: <span className="font-semibold text-dwn-ink-2">qa_eikon_lab.empleados</span>
+        Origen: <span className="font-semibold text-dwn-ink-2">qa_eikon_k8s.empleados</span>
       </div>
     </KPIShell>
   );

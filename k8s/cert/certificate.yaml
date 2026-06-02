@@ -1,0 +1,47 @@
+# Certificado TLS para el webhook del backend (api-chatbotempleados.dwn.com.do).
+#
+# Vive en el namespace `gateway` (el mismo que el Gateway nginx-gateway) para
+# que el listener :443 pueda referenciar el Secret resultante.
+#
+# FLUJO RECOMENDADO:
+#  1. Aplicar con issuerRef = letsencrypt-staging (como está acá).
+#  2. Verificar que emita OK:  kubectl describe certificate chatbot-backend-tls -n gateway
+#     (Status debe decir "Certificate is up to date and has not expired").
+#  3. Cambiar issuerRef.name a letsencrypt-prod y volver a aplicar para el
+#     certificado CONFIABLE definitivo (el que acepta Twilio).
+#
+# Aplicar:
+#   kubectl apply -f k8s/cert/certificate.yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: chatbot-backend-tls
+  namespace: gateway
+spec:
+  secretName: chatbot-backend-tls       # Secret TLS que cert-manager crea/renueva
+  duration: 2160h                       # 90 días (máximo de Let's Encrypt)
+  renewBefore: 360h                     # renovar 15 días antes de expirar
+  issuerRef:
+    name: letsencrypt-prod              # cert confiable (navegadores + Twilio)
+    kind: ClusterIssuer
+  dnsNames:
+    - api-chatbotempleados.dwn.com.do
+---
+# Certificado TLS para el portal frontend (chatbotempleados.dwn.com.do).
+# Mismo flujo que el del backend: emitir con letsencrypt-staging, validar y
+# luego cambiar issuerRef.name a letsencrypt-prod.
+# Lo referencia el listener `https-frontend` del Gateway (k8s/gateway/nginx-gateway.yaml).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: chatbot-frontend-tls
+  namespace: gateway
+spec:
+  secretName: chatbot-frontend-tls      # Secret TLS que cert-manager crea/renueva
+  duration: 2160h                       # 90 días (máximo de Let's Encrypt)
+  renewBefore: 360h                     # renovar 15 días antes de expirar
+  issuerRef:
+    name: letsencrypt-prod              # cert confiable (navegadores + Twilio)
+    kind: ClusterIssuer
+  dnsNames:
+    - chatbotempleados.dwn.com.do

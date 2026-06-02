@@ -148,8 +148,21 @@ export interface EmpleadoResumen {
   numero_empleado: string | null;
 }
 
+// Respuesta de GET /empleados/buscar?q= (búsqueda por cédula o número en Eikon)
+export interface EmpleadoBusqueda {
+  cedula: string;
+  numero_empleado: string;
+  nombre_display: string;
+  nombre: string | null;
+  apellido: string | null;
+  cargo: string | null;
+  departamento: string | null;
+  fecha_ingreso: string | null;
+}
+
 export interface SolicitudConEmpleado {
   id: string;
+  numero_caso?: string | null;
   cedula: string;
   tipo: string;
   descripcion: string | null;

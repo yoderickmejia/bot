@@ -8,7 +8,7 @@ EstadoSolicitud = Literal["pendiente", "en_proceso", "completada", "rechazada"]
 
 
 class SolicitudCreate(BaseModel):
-    """Creada por el bot cuando Ollama ejecuta acción crear_solicitud."""
+    """Registro creado por el bot (reclamo de nómina o llamada agendada)."""
 
     cedula: str
     tipo: str
@@ -71,6 +71,7 @@ class SolicitudConEmpleado(BaseModel):
     """Solicitud enriquecida con datos del empleado (puede ser null si no se encontró)."""
 
     id: uuid.UUID
+    numero_caso: str | None = None
     cedula: str
     tipo: str
     descripcion: str | None

@@ -22,12 +22,64 @@ def _sql_server_connection() -> Generator[pyodbc.Connection, None, None]:
         conn.close()
 
 
+# ── Vista de empleados (sistema Eikon) ────────────────────────────────────────
+# La fuente real de empleados es la vista dbo.vfrhma010 (base qa_eikon_k8s), cuyas
+# columnas usan nombres crípticos. Las mapeamos con alias a los campos que espera
+# app.schemas.empleado.Empleado. Las columnas son CHAR con padding → LTRIM/RTRIM.
+_VISTA_EMPLEADOS = "dbo.vfrhma010"
+
+_COLS_EMPLEADO = (
+    "LTRIM(RTRIM(Maecedun)) AS cedula, "
+    "LTRIM(RTRIM(Maenume)) AS numero_empleado, "
+    "NULLIF(LTRIM(RTRIM(Maenomb)), '') AS nombre, "
+    "NULLIF(LTRIM(RTRIM(Maeapel)), '') AS apellido, "
+    "NULLIF(LTRIM(RTRIM(puetitu)), '') AS cargo, "
+    "NULLIF(LTRIM(RTRIM(of_descri)), '') AS departamento, "
+    "CAST(Maefein AS date) AS fecha_ingreso"
+)
+
+# Compara la cédula ignorando guiones y espacios: el empleado puede escribirla en
+# WhatsApp con o sin guiones (ej. "108-0003483-6" o "10800034836").
+_WHERE_CEDULA = (
+    "WHERE REPLACE(REPLACE(LTRIM(RTRIM(Maecedun)), '-', ''), ' ', '') "
+    "= REPLACE(REPLACE(LTRIM(RTRIM(?)), '-', ''), ' ', '')"
+)
+
+# El número de empleado en la vista lleva ceros a la izquierda ('00010369'); el
+# empleado suele escribirlo sin ellos ('10369'). Se comparan con padding a 8.
+_AND_NUMERO = (
+    "AND RIGHT('00000000' + LTRIM(RTRIM(Maenume)), 8) "
+    "= RIGHT('00000000' + LTRIM(RTRIM(?)), 8)"
+)
+
+# Ante registros duplicados de la vista, prioriza el empleado activo (sin salida).
+_ORDER_ACTIVO = (
+    "ORDER BY CASE WHEN LTRIM(RTRIM(ISNULL(Maensalida, ''))) = '' THEN 0 ELSE 1 END"
+)
+
+# Búsqueda con UN solo término que puede ser cédula O número de empleado: matchea
+# cualquiera de los dos. La cédula se compara sin guiones/espacios; el número con
+# padding a 8 ceros. El mismo término entra como parámetro en ambos lados (?, ?).
+_WHERE_CEDULA_O_NUMERO = (
+    "WHERE REPLACE(REPLACE(LTRIM(RTRIM(Maecedun)), '-', ''), ' ', '') "
+    "= REPLACE(REPLACE(LTRIM(RTRIM(?)), '-', ''), ' ', '') "
+    "OR RIGHT('00000000' + LTRIM(RTRIM(Maenume)), 8) "
+    "= RIGHT('00000000' + LTRIM(RTRIM(?)), 8)"
+)
+
+
+def _normalizar_cedula(cedula: str) -> str:
+    """Quita guiones y espacios para comparar/indexar cédulas de forma robusta."""
+    return cedula.replace("-", "").replace(" ", "").strip()
+
+
 def _fetch_empleado_by_cedula_sync(cedula: str) -> dict[str, Any] | None:
-    """Consulta sync un empleado por cédula. Solo uso interno."""
+    """Consulta sync un empleado por cédula en la vista vfrhma010. Solo uso interno."""
     with _sql_server_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
-            "SELECT * FROM empleados WHERE cedula = ?",
+            f"SELECT TOP 1 {_COLS_EMPLEADO} FROM {_VISTA_EMPLEADOS} "  # noqa: S608
+            f"{_WHERE_CEDULA} {_ORDER_ACTIVO}",
             (cedula,),
         )
         row = cursor.fetchone()
@@ -40,11 +92,12 @@ def _fetch_empleado_by_cedula_sync(cedula: str) -> dict[str, Any] | None:
 def _fetch_empleado_by_cedula_and_numero_sync(
     cedula: str, numero_empleado: str
 ) -> dict[str, Any] | None:
-    """Consulta sync un empleado verificando cedula + numero_empleado. Solo uso interno."""
+    """Verifica credenciales (cédula + número de empleado) en vfrhma010. Solo uso interno."""
     with _sql_server_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
-            "SELECT * FROM empleados WHERE cedula = ? AND numero_empleado = ?",
+            f"SELECT TOP 1 {_COLS_EMPLEADO} FROM {_VISTA_EMPLEADOS} "  # noqa: S608
+            f"{_WHERE_CEDULA} {_AND_NUMERO} {_ORDER_ACTIVO}",
             (cedula, numero_empleado),
         )
         row = cursor.fetchone()
@@ -77,37 +130,68 @@ async def fetch_empleado_by_cedula_and_numero(
     )
 
 
+def _fetch_empleado_by_cedula_o_numero_sync(termino: str) -> dict[str, Any] | None:
+    """Busca un empleado en vfrhma010 cuyo término sea su cédula O su número. Solo uso interno."""
+    with _sql_server_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            f"SELECT TOP 1 {_COLS_EMPLEADO} FROM {_VISTA_EMPLEADOS} "  # noqa: S608
+            f"{_WHERE_CEDULA_O_NUMERO} {_ORDER_ACTIVO}",
+            (termino, termino),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            return None
+        columns = [col[0] for col in cursor.description]
+        return dict(zip(columns, row))
+
+
+async def fetch_empleado_by_cedula_o_numero(termino: str) -> dict[str, Any] | None:
+    """Busca un empleado por cédula O número de empleado (un único término de búsqueda).
+
+    Usado por el endpoint admin de búsqueda de empleados. El término matchea
+    contra la cédula (sin guiones/espacios) o contra el número (padding a 8).
+    """
+    logger.debug(f"Buscando empleado por cédula/número | termino={termino[:4]}****")
+    return await asyncio.to_thread(_fetch_empleado_by_cedula_o_numero_sync, termino)
+
+
 # ── Agregaciones para dashboard ──────────────────────────────────────────────
 
 
 def _count_empleados_total_sync() -> int:
-    """COUNT(*) sync sobre la tabla empleados."""
+    """Cuenta empleados distintos (por cédula) en la vista vfrhma010."""
     with _sql_server_connection() as conn:
         cursor = conn.cursor()
-        cursor.execute("SELECT COUNT(*) FROM empleados")
+        cursor.execute(
+            "SELECT COUNT(DISTINCT LTRIM(RTRIM(Maecedun))) "  # noqa: S608
+            f"FROM {_VISTA_EMPLEADOS} "
+            "WHERE LTRIM(RTRIM(ISNULL(Maecedun, ''))) <> ''"
+        )
         row = cursor.fetchone()
         return int(row[0]) if row else 0
 
 
 def _count_empleados_by_sucursal_sync() -> list[tuple[str, int]] | None:
-    """Agrupa empleados por sucursal. Retorna None si el campo `sucursal`
-    no existe en la tabla — frontend muestra mensaje de feature no disponible.
+    """Agrupa empleados por oficina (of_descri) en vfrhma010.
+
+    Cuenta cédulas distintas por oficina. Retorna None si la query falla
+    — frontend muestra mensaje de feature no disponible.
     """
     try:
         with _sql_server_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
-                "SELECT sucursal, COUNT(*) FROM empleados "
-                "WHERE sucursal IS NOT NULL "
-                "GROUP BY sucursal "
-                "ORDER BY COUNT(*) DESC"
+                "SELECT LTRIM(RTRIM(of_descri)), "  # noqa: S608
+                "COUNT(DISTINCT LTRIM(RTRIM(Maecedun))) "
+                f"FROM {_VISTA_EMPLEADOS} "
+                "WHERE LTRIM(RTRIM(ISNULL(of_descri, ''))) <> '' "
+                "GROUP BY LTRIM(RTRIM(of_descri)) "
+                "ORDER BY COUNT(DISTINCT LTRIM(RTRIM(Maecedun))) DESC"
             )
             return [(str(row[0]), int(row[1])) for row in cursor.fetchall()]
     except pyodbc.Error as exc:
-        logger.warning(
-            "No se pudo agrupar empleados por sucursal "
-            f"(campo no existe o error SQL): {exc}"
-        )
+        logger.warning(f"No se pudo agrupar empleados por oficina (error SQL): {exc}")
         return None
 
 
@@ -135,25 +219,31 @@ async def count_empleados_by_sucursal() -> list[tuple[str, int]] | None:
 def _fetch_empleados_by_cedulas_sync(
     cedulas: list[str],
 ) -> dict[str, dict[str, Any]]:
-    """Trae varios empleados en una sola query con WHERE cedula IN (...).
+    """Trae varios empleados de vfrhma010 en una sola query (cédula normalizada IN).
 
-    Retorna dict[cedula → dict_row]. Cédulas no encontradas no aparecen en el dict.
+    Retorna dict[cedula_normalizada → dict_row]. Las claves se normalizan (sin
+    guiones/espacios) para que el lookup del caller coincida sin importar el
+    formato en que se guardó la cédula. Cédulas no encontradas no aparecen.
     """
     if not cedulas:
         return {}
-    placeholders = ",".join(["?"] * len(cedulas))
+    normalizadas = [_normalizar_cedula(c) for c in cedulas]
+    placeholders = ",".join(["?"] * len(normalizadas))
     with _sql_server_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
-            f"SELECT * FROM empleados WHERE cedula IN ({placeholders})",  # noqa: S608
-            cedulas,
+            f"SELECT {_COLS_EMPLEADO} FROM {_VISTA_EMPLEADOS} "  # noqa: S608
+            "WHERE REPLACE(REPLACE(LTRIM(RTRIM(Maecedun)), '-', ''), ' ', '') "
+            f"IN ({placeholders})",
+            normalizadas,
         )
         columns = [col[0] for col in cursor.description]
         cedula_idx = columns.index("cedula")
-        return {
-            str(row[cedula_idx]): dict(zip(columns, row, strict=True))
-            for row in cursor.fetchall()
-        }
+        resultado: dict[str, dict[str, Any]] = {}
+        for row in cursor.fetchall():
+            fila = dict(zip(columns, row, strict=True))
+            resultado.setdefault(_normalizar_cedula(str(row[cedula_idx])), fila)
+        return resultado
 
 
 async def fetch_empleados_by_cedulas(

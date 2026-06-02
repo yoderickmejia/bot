@@ -74,9 +74,14 @@ async def _build_kpis(
             Solicitud.actualizada_en < today_start,
         ),
     )
-    sesiones_total = await _scalar_count(db, select(func.count(Sesion.id)))
+    sesiones_total = await _scalar_count(
+        db, select(func.count(Sesion.id)).where(Sesion.terminada_en.is_(None))
+    )
     sesiones_autenticadas = await _scalar_count(
-        db, select(func.count(Sesion.id)).where(Sesion.autenticado.is_(True))
+        db,
+        select(func.count(Sesion.id)).where(
+            Sesion.autenticado.is_(True), Sesion.terminada_en.is_(None)
+        ),
     )
 
     return DashboardKPIs(

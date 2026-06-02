@@ -4,7 +4,7 @@
 
 ## 🗄️ FASE 1 – Base de Datos
 
-- [ ] usar base de datos `qa_eikon_lab` en sqlserver
+- [ ] usar base de datos `qa_eikon_k8s` en sqlserver
 - [ ] consultar la tabla `empleados` con todos los campos especificados
 - [ ] Crear base de datos `chatbot_dwn` en PostgreSQL
 - [ ] Crear tabla `sesiones` (con campo JSONB `paso_temporal` y expiración de 20 min)

@@ -107,7 +107,7 @@ function UnavailableNotice() {
         Esta sección requiere un campo <code className="rounded bg-white px-1 py-px font-mono text-[12px] text-dwn-ink">sucursal</code>{' '}
         en la tabla{' '}
         <code className="rounded bg-white px-1 py-px font-mono text-[12px] text-dwn-ink">
-          qa_eikon_lab.empleados
+          qa_eikon_k8s.empleados
         </code>
         . Cuando exista, el dashboard la consumirá automáticamente.
       </div>

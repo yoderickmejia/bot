@@ -17,8 +17,10 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # rewrites() en next.config.mjs se evalúa en build time con output: standalone,
-# así que BACKEND_URL debe estar presente acá (no solo en runtime).
-ARG BACKEND_URL=http://backend:8000
+# así que BACKEND_URL queda HORNEADO en la imagen (el env de runtime se ignora).
+# Default = Service interno del backend en K8s (estable, no depende del dominio
+# público). En el cluster el frontend proxya /api/* a este Service.
+ARG BACKEND_URL=http://chatbot-backend-service
 ENV BACKEND_URL=${BACKEND_URL}
 
 COPY --from=deps /app/node_modules ./node_modules

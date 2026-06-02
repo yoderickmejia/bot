@@ -108,7 +108,13 @@ async def obtener_historial(
 
     # Sesión actual (si existe y no expiró)
     sesion_result = await db.execute(
-        select(Sesion).where(Sesion.cedula == cedula, Sesion.expira_en > now).limit(1)
+        select(Sesion)
+        .where(
+            Sesion.cedula == cedula,
+            Sesion.expira_en > now,
+            Sesion.terminada_en.is_(None),
+        )
+        .limit(1)
     )
     sesion = sesion_result.scalar_one_or_none()
     sesion_resumen: SesionResumen | None = None

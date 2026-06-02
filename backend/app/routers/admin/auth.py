@@ -1,19 +1,31 @@
 from datetime import datetime, timezone
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.core.logging import logger
+from app.core.rate_limit import limiter
 from app.core.roles import get_current_admin
-from app.core.security import create_access_token, verify_password
+from app.core.security import create_access_token, hash_password, verify_password
 from app.db.postgres import get_db_session
 from app.models.admin import Admin
-from app.schemas.auth import LoginRequest, LoginResponse, UserResponse
+from app.schemas.auth import (
+    LoginRequest,
+    LoginResponse,
+    RegisterRequest,
+    RegisterResponse,
+    UserResponse,
+)
 
 router = APIRouter(tags=["admin-auth"])
+
+# Rol con que se crea toda cuenta nueva (sin verificación de email: la cuenta
+# queda activa al instante). Centralizado por si se cambia la política.
+_ROL_REGISTRO = "admin"
 
 
 def _set_auth_cookie(response: Response, token: str) -> None:
@@ -91,6 +103,89 @@ async def login(
             email=admin.email,
             nombre=admin.nombre,
             rol=admin.rol,
+        ),
+    )
+
+
+@router.post(
+    "/register",
+    response_model=RegisterResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+@limiter.limit("5/15 minutes")
+async def register(
+    request: Request,
+    payload: RegisterRequest,
+    response: Response,
+    db: Annotated[AsyncSession, Depends(get_db_session)],
+) -> RegisterResponse:
+    """Registra un nuevo administrador y hace auto-login (cookie httpOnly).
+
+    Flujo:
+      1. Pydantic valida nombre, dominio del email y fortaleza de la contraseña.
+      2. Se rechaza el email duplicado (409), comparando case-insensitive.
+      3. La contraseña se guarda hasheada con bcrypt (nunca en texto plano).
+      4. La cuenta queda activa al instante (sin verificación por email) con
+         rol de administrador, y se setea la cookie httpOnly con el JWT.
+
+    Rate limit: 5 registros por IP cada 15 minutos (HTTP 429 al excederse).
+
+    Respuestas:
+      - 201: cuenta creada + cookie de sesión seteada.
+      - 409: ya existe una cuenta con ese email.
+      - 422: datos inválidos (dominio no permitido, contraseña débil, etc.).
+      - 429: demasiados intentos desde la misma IP.
+    """
+    # Chequeo explícito de duplicado para devolver un 409 con mensaje claro
+    # (case-insensitive: el email ya viene normalizado a minúsculas por el schema).
+    existe = await db.execute(
+        select(Admin.id).where(func.lower(Admin.email) == payload.email)
+    )
+    if existe.scalar_one_or_none() is not None:
+        logger.warning(f"Registro rechazado: email duplicado | email={payload.email}")
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Ya existe una cuenta registrada con ese correo.",
+        )
+
+    nuevo_admin = Admin(
+        email=payload.email,
+        nombre=payload.nombre,
+        hashed_password=hash_password(payload.password),
+        rol=_ROL_REGISTRO,
+        activo=True,
+    )
+    db.add(nuevo_admin)
+
+    try:
+        # flush para detectar colisiones de unicidad por carrera (dos registros
+        # del mismo email casi simultáneos que pasaron el chequeo anterior).
+        await db.flush()
+    except IntegrityError as exc:
+        await db.rollback()
+        logger.warning(
+            f"Registro rechazado: colisión de unicidad en flush | email={payload.email}"
+        )
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Ya existe una cuenta registrada con ese correo.",
+        ) from exc
+
+    nuevo_admin.ultimo_login = datetime.now(timezone.utc)
+    await db.flush()
+
+    token = create_access_token(data={"sub": nuevo_admin.email, "rol": nuevo_admin.rol})
+    _set_auth_cookie(response, token)
+
+    logger.info(f"Registro exitoso | email={nuevo_admin.email} | rol={nuevo_admin.rol}")
+
+    return RegisterResponse(
+        ok=True,
+        user=UserResponse(
+            id=nuevo_admin.id,
+            email=nuevo_admin.email,
+            nombre=nuevo_admin.nombre,
+            rol=nuevo_admin.rol,
         ),
     )
 

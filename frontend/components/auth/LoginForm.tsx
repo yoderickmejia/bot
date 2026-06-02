@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -215,6 +216,17 @@ export function LoginForm() {
             </>
           )}
         </button>
+
+        {/* Link a registro */}
+        <p className="pt-1 text-center text-[13.5px] text-dwn-ink-2">
+          ¿No tenés cuenta?{' '}
+          <Link
+            href="/registro"
+            className="font-semibold text-dwn-green hover:text-dwn-green-dk"
+          >
+            Registrate
+          </Link>
+        </p>
 
         {/* Aviso de seguridad */}
         <div className="flex items-center gap-3 pt-2 text-[12px] text-dwn-gray-2">

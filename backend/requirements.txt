@@ -23,11 +23,17 @@ bcrypt==4.0.1
 # Logging
 loguru==0.7.3
 
-# HTTP client async (Ollama + WhatsApp Meta API)
+# HTTP client async (Ollama + Twilio REST API)
 httpx==0.28.1
+
+# Twilio (solo se usa RequestValidator para validar X-Twilio-Signature)
+twilio==9.4.1
 
 # Retry with exponential backoff
 tenacity==9.0.0
+
+# Rate limiting (registro/login por IP)
+slowapi==0.1.9
 
 # File uploads
 python-multipart==0.0.20

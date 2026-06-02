@@ -122,31 +122,46 @@ def _to_enriched(
 
 
 async def _build_stats(db: AsyncSession, now: datetime) -> SesionStats:
-    """Calcula las KPIs del panel de sesiones."""
+    """Calcula las KPIs del panel de sesiones.
+
+    Activas/por-expirar miran solo filas con terminada_en IS NULL (sesiones vivas).
+    Sesiones hoy y Tiempo promedio agregan sobre TODAS las creadas hoy, incluidas
+    las ya terminadas (revocadas/expiradas) — soft delete preserva el histórico.
+    """
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
     five_min_from_now = now + _POR_EXPIRAR_THRESHOLD
 
     activas = int(
-        (await db.execute(select(func.count(Sesion.id)))).scalar_one() or 0
+        (
+            await db.execute(
+                select(func.count(Sesion.id)).where(Sesion.terminada_en.is_(None))
+            )
+        ).scalar_one()
+        or 0
     )
     por_expirar = int(
         (
             await db.execute(
                 select(func.count(Sesion.id)).where(
-                    and_(Sesion.expira_en > now, Sesion.expira_en <= five_min_from_now)
+                    and_(
+                        Sesion.terminada_en.is_(None),
+                        Sesion.expira_en > now,
+                        Sesion.expira_en <= five_min_from_now,
+                    )
                 )
             )
         ).scalar_one()
         or 0
     )
+    # Duración real: para vivas, ultimo_mensaje - creada_en; para terminadas,
+    # terminada_en - creada_en. Promediamos solo entre las creadas hoy.
+    duracion_seg = func.extract(
+        "epoch",
+        func.coalesce(Sesion.terminada_en, Sesion.ultimo_mensaje) - Sesion.creada_en,
+    )
     avg_minutes_result = await db.execute(
-        select(
-            func.coalesce(
-                func.avg(
-                    func.extract("epoch", Sesion.ultimo_mensaje - Sesion.creada_en) / 60
-                ),
-                0,
-            )
+        select(func.coalesce(func.avg(duracion_seg / 60), 0)).where(
+            Sesion.creada_en >= today_start
         )
     )
     tiempo_promedio = int(avg_minutes_result.scalar_one() or 0)
@@ -187,7 +202,11 @@ async def listar_sesiones(
     now = datetime.now(timezone.utc)
     five_min_from_now = now + _POR_EXPIRAR_THRESHOLD
 
-    base = select(Sesion).order_by(Sesion.ultimo_mensaje.desc())
+    base = (
+        select(Sesion)
+        .where(Sesion.terminada_en.is_(None))
+        .order_by(Sesion.ultimo_mensaje.desc())
+    )
     if solo_autenticadas:
         base = base.where(Sesion.autenticado.is_(True))
     if por_expirar:

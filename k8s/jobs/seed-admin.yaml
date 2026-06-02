@@ -28,7 +28,7 @@ spec:
               done
       containers:
         - name: seed
-          image: gitea.dwn.com.do/admin/chatbot-backend:qa
+          image: docker.io/ymonterom/chatbot-backend:qa
           imagePullPolicy: Always
           workingDir: /app
           command:
@@ -81,21 +81,11 @@ spec:
                 secretKeyRef:
                   name: chatbot-secrets
                   key: jwt-secret-key
-            - name: WHATSAPP_ACCESS_TOKEN
+            - name: TWILIO_AUTH_TOKEN
               valueFrom:
                 secretKeyRef:
                   name: chatbot-secrets
-                  key: whatsapp-access-token
-            - name: WHATSAPP_VERIFY_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: chatbot-secrets
-                  key: whatsapp-verify-token
-            - name: WHATSAPP_PHONE_NUMBER_ID
-              valueFrom:
-                secretKeyRef:
-                  name: chatbot-secrets
-                  key: whatsapp-phone-number-id
+                  key: twilio-auth-token
           envFrom:
             - configMapRef:
                 name: chatbot-config

@@ -4,15 +4,19 @@ from contextlib import asynccontextmanager
 import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
 from app.config import settings
 from app.core.csrf import OriginValidationMiddleware
 from app.core.logging import logger, setup_logging
+from app.core.rate_limit import limiter
 from app.db.postgres import engine
-from app.routers import webhook
+from app.routers import media, webhook
 from app.routers.admin import auth as admin_auth
 from app.routers.admin import conversaciones as admin_conversaciones
 from app.routers.admin import dashboard as admin_dashboard
+from app.routers.admin import empleados as admin_empleados
 from app.routers.admin import sesiones as admin_sesiones
 from app.routers.admin import solicitudes as admin_solicitudes
 
@@ -65,6 +69,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Rate limiting: registra el limiter y el handler que responde 429 cuando se
+# excede el límite (ej: registros por IP). El limiter se importa en los routers.
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
 # Middlewares: se aplican en orden inverso al de adición.
 # OriginValidationMiddleware se agrega primero → corre DESPUÉS de CORS
 # para que el preflight OPTIONS sea manejado por CORS sin pasar por CSRF.
@@ -89,8 +98,10 @@ async def health_check() -> dict[str, str]:
 
 
 app.include_router(webhook.router, prefix="/api/v1")
+app.include_router(media.router, prefix="/api/v1")
 app.include_router(admin_auth.router, prefix="/api/v1/admin")
 app.include_router(admin_dashboard.router, prefix="/api/v1/admin")
 app.include_router(admin_sesiones.router, prefix="/api/v1/admin")
 app.include_router(admin_solicitudes.router, prefix="/api/v1/admin")
 app.include_router(admin_conversaciones.router, prefix="/api/v1/admin")
+app.include_router(admin_empleados.router, prefix="/api/v1/admin")

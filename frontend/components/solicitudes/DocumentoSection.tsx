@@ -182,28 +182,17 @@ function PdfPreviewSection({
   const pdfUrl = `/api/v1/admin/solicitudes/${solicitudId}/pdf`;
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-[280px_1fr]">
-        {/* Preview iframe */}
-        <div className="rounded-md border border-dwn-gray-3 bg-dwn-gray-4 p-2">
-          <iframe
-            src={pdfUrl}
-            className="h-[340px] w-full rounded-sm bg-white"
-            title="Vista previa del PDF"
-          />
+    <div className="space-y-5">
+          {/* Archivo cargado: nombre + link para abrirlo en pestaña aparte */}
           <a
             href={pdfUrl}
             target="_blank"
             rel="noreferrer"
-            className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded text-[12px] font-medium text-dwn-green hover:text-dwn-green-dk"
+            className="inline-flex items-center gap-2 rounded-md border border-dwn-gray-3 bg-dwn-gray-4 px-3 py-2 text-[13px] font-medium text-dwn-ink-2 hover:bg-dwn-gray-3"
           >
-            <Download className="h-3.5 w-3.5" />
-            Descargar / abrir
+            <Download className="h-4 w-4" />
+            Abrir PDF en otra pestaña
           </a>
-        </div>
-
-        {/* Acciones + destinatario + CTA */}
-        <div className="space-y-5">
           {isAdmin && (
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -286,8 +275,6 @@ function PdfPreviewSection({
               </p>
             </>
           )}
-        </div>
-      </div>
     </div>
   );
 }

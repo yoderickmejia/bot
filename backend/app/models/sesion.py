@@ -21,9 +21,11 @@ class Sesion(Base):
         primary_key=True,
         default=uuid.uuid4,
     )
+    # NO unique=True a nivel columna: la unicidad de "una sesión viva por teléfono"
+    # la implementa el partial unique index uq_sesiones_telefono_activa (migración
+    # 0004), que permite N filas terminadas + 1 activa por número.
     telefono_whatsapp: Mapped[str] = mapped_column(
         String(20),
-        unique=True,
         index=True,
         nullable=False,
     )
@@ -63,4 +65,11 @@ class Sesion(Base):
         nullable=False,
         server_default=func.now(),
         onupdate=func.now(),
+    )
+    # NULL → sesión viva. NOT NULL → terminada (revocada o expirada).
+    # Soft delete: mantenemos el histórico para que "Sesiones hoy" y "Tiempo
+    # promedio" no se desinflen cada vez que se revoca o expira una sesión.
+    terminada_en: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
     )

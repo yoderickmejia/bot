@@ -43,9 +43,9 @@ os.environ.setdefault("SQLSERVER_HOST", "localhost")
 os.environ.setdefault("SQLSERVER_USERNAME", "test")
 os.environ.setdefault("SQLSERVER_PASSWORD", "test")
 os.environ.setdefault("OLLAMA_URL", "http://localhost:11434")
-os.environ.setdefault("WHATSAPP_PHONE_NUMBER_ID", "test_phone_id")
-os.environ.setdefault("WHATSAPP_ACCESS_TOKEN", "test_access_token")
-os.environ.setdefault("WHATSAPP_VERIFY_TOKEN", "test_verify_token")
+os.environ.setdefault("TWILIO_ACCOUNT_SID", "AC" + "0" * 32)
+os.environ.setdefault("TWILIO_AUTH_TOKEN", "test_twilio_auth_token")
+os.environ.setdefault("TWILIO_WHATSAPP_FROM", "whatsapp:+14155238886")
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-for-unit-tests-only-not-production")
 
 from app.models.sesion import Sesion  # noqa: E402
@@ -54,13 +54,31 @@ from app.schemas.empleado import Empleado  # noqa: E402
 
 @pytest.fixture
 def mock_db() -> AsyncMock:
-    """Mock de AsyncSession de PostgreSQL para tests unitarios."""
+    """Mock de AsyncSession de PostgreSQL para tests unitarios.
+
+    `execute()` retorna un resultado con `scalar_one_or_none() = None` por
+    defecto — los tests que necesiten otro comportamiento pueden hacer
+    `mock_db.execute = AsyncMock(return_value=...)` para sobrescribirlo.
+    """
     session = AsyncMock()
     session.flush = AsyncMock()
     session.commit = AsyncMock()
     session.rollback = AsyncMock()
     session.add = MagicMock()
     session.delete = AsyncMock()
+
+    default_result = MagicMock()
+    default_result.scalar_one_or_none.return_value = None
+    default_result.scalar_one.return_value = 0
+    default_result.scalars.return_value.all.return_value = []
+    default_result.all.return_value = []
+    session.execute = AsyncMock(return_value=default_result)
+
+    nested_cm = AsyncMock()
+    nested_cm.__aenter__ = AsyncMock(return_value=nested_cm)
+    nested_cm.__aexit__ = AsyncMock(return_value=None)
+    session.begin_nested = MagicMock(return_value=nested_cm)
+
     return session
 
 

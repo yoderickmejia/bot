@@ -6,7 +6,10 @@ metadata:
   labels:
     app: chatbot-backend
 spec:
-  replicas: 2
+  # 1 réplica por ahora porque los PDFs viven en /app/pdfs (efímero, por pod).
+  # Con 2 réplicas, el pod A guarda el PDF y Twilio puede caer en el pod B → 410.
+  # Pendiente: PVC ReadWriteMany para compartir los PDFs entre réplicas.
+  replicas: 1
   selector:
     matchLabels:
       app: chatbot-backend
@@ -38,7 +41,7 @@ spec:
               done
       containers:
         - name: backend
-          image: gitea.dwn.com.do/admin/chatbot-backend:qa
+          image: docker.io/ymonterom/chatbot-backend:qa
           imagePullPolicy: Always
           ports:
             - containerPort: 8000
@@ -71,21 +74,16 @@ spec:
                 secretKeyRef:
                   name: chatbot-secrets
                   key: jwt-secret-key
-            - name: WHATSAPP_ACCESS_TOKEN
+            - name: TWILIO_ACCOUNT_SID
               valueFrom:
                 secretKeyRef:
                   name: chatbot-secrets
-                  key: whatsapp-access-token
-            - name: WHATSAPP_VERIFY_TOKEN
+                  key: twilio-account-sid
+            - name: TWILIO_AUTH_TOKEN
               valueFrom:
                 secretKeyRef:
                   name: chatbot-secrets
-                  key: whatsapp-verify-token
-            - name: WHATSAPP_PHONE_NUMBER_ID
-              valueFrom:
-                secretKeyRef:
-                  name: chatbot-secrets
-                  key: whatsapp-phone-number-id
+                  key: twilio-auth-token
           readinessProbe:
             httpGet:
               path: /health

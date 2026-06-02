@@ -1,7 +1,7 @@
 """Tests del parser de JSON de Ollama.
 
 Verifica que _parse_accion maneje correctamente:
-- JSON válido para cada una de las 6 acciones
+- JSON válido para cada acción del catálogo de Gente Watchman
 - JSON inválido (retorna ACCION_FALLBACK)
 - Texto con JSON embebido (Mistral a veces agrega texto extra)
 - Acción desconocida (retorna ACCION_FALLBACK)
@@ -11,10 +11,13 @@ import pytest
 
 from app.schemas.ollama import (
     ACCION_FALLBACK,
+    AccionAgendarLlamada,
     AccionAyuda,
-    AccionConsultarBD,
+    AccionCalcularFechaPago,
+    AccionCalcularVacaciones,
+    AccionConsultarDato,
     AccionConsultarSolicitudes,
-    AccionCrearSolicitud,
+    AccionCrearReclamo,
     AccionPedirDatos,
     AccionResponder,
 )
@@ -28,24 +31,61 @@ class TestParseAccionValida:
         assert isinstance(result, AccionResponder)
         assert result.datos.mensaje == "Hola, ¿en qué puedo ayudarte?"
 
-    def test_consultar_bd(self):
-        raw = '{"accion": "consultar_bd", "datos": {"campo": "cargo"}}'
+    def test_consultar_dato(self):
+        raw = '{"accion": "consultar_dato", "datos": {"campo": "cargo"}}'
         result = _parse_accion(raw)
-        assert isinstance(result, AccionConsultarBD)
+        assert isinstance(result, AccionConsultarDato)
         assert result.datos.campo == "cargo"
 
-    def test_crear_solicitud_con_descripcion(self):
-        raw = '{"accion": "crear_solicitud", "datos": {"tipo": "vacaciones", "descripcion": "5 días del 1 al 5 de febrero"}}'
+    def test_calcular_vacaciones(self):
+        raw = '{"accion": "calcular_vacaciones", "datos": {}}'
         result = _parse_accion(raw)
-        assert isinstance(result, AccionCrearSolicitud)
-        assert result.datos.tipo == "vacaciones"
-        assert result.datos.descripcion == "5 días del 1 al 5 de febrero"
+        assert isinstance(result, AccionCalcularVacaciones)
 
-    def test_crear_solicitud_sin_descripcion(self):
-        raw = '{"accion": "crear_solicitud", "datos": {"tipo": "permiso"}}'
+    def test_calcular_fecha_pago(self):
+        raw = '{"accion": "calcular_fecha_pago", "datos": {}}'
         result = _parse_accion(raw)
-        assert isinstance(result, AccionCrearSolicitud)
-        assert result.datos.descripcion is None
+        assert isinstance(result, AccionCalcularFechaPago)
+
+    def test_crear_reclamo_con_detalle(self):
+        raw = (
+            '{"accion": "crear_reclamo", "datos": {"tipo": "horas_faltantes", '
+            '"detalle": "Puesto X turno noche, día 12, faltan 8 horas"}}'
+        )
+        result = _parse_accion(raw)
+        assert isinstance(result, AccionCrearReclamo)
+        assert result.datos.tipo == "horas_faltantes"
+        assert "8 horas" in result.datos.detalle
+
+    def test_crear_reclamo_sin_detalle(self):
+        raw = '{"accion": "crear_reclamo", "datos": {"tipo": "descuento"}}'
+        result = _parse_accion(raw)
+        assert isinstance(result, AccionCrearReclamo)
+        assert result.datos.tipo == "descuento"
+        assert result.datos.detalle is None
+
+    def test_crear_reclamo_tipo_invalido_es_fallback(self):
+        """Un tipo de reclamo fuera del Literal debe ir a fallback."""
+        raw = '{"accion": "crear_reclamo", "datos": {"tipo": "otra_cosa"}}'
+        result = _parse_accion(raw)
+        assert result == ACCION_FALLBACK
+
+    def test_agendar_llamada(self):
+        raw = (
+            '{"accion": "agendar_llamada", "datos": {"nombre": "Juan Pérez", '
+            '"telefono": "809-123-4567", "hora_preferida": "5:00 p.m."}}'
+        )
+        result = _parse_accion(raw)
+        assert isinstance(result, AccionAgendarLlamada)
+        assert result.datos.nombre == "Juan Pérez"
+        assert result.datos.telefono == "809-123-4567"
+        assert result.datos.hora_preferida == "5:00 p.m."
+
+    def test_agendar_llamada_falta_campo_es_fallback(self):
+        """agendar_llamada requiere nombre, telefono y hora_preferida."""
+        raw = '{"accion": "agendar_llamada", "datos": {"nombre": "Juan"}}'
+        result = _parse_accion(raw)
+        assert result == ACCION_FALLBACK
 
     def test_consultar_solicitudes(self):
         raw = '{"accion": "consultar_solicitudes", "datos": {}}'
@@ -53,11 +93,11 @@ class TestParseAccionValida:
         assert isinstance(result, AccionConsultarSolicitudes)
 
     def test_pedir_datos(self):
-        raw = '{"accion": "pedir_datos", "datos": {"pregunta": "¿Cuántos días?", "campo_esperado": "cantidad_dias"}}'
+        raw = '{"accion": "pedir_datos", "datos": {"pregunta": "¿Cuántas horas?", "campo_esperado": "horas"}}'
         result = _parse_accion(raw)
         assert isinstance(result, AccionPedirDatos)
-        assert result.datos.pregunta == "¿Cuántos días?"
-        assert result.datos.campo_esperado == "cantidad_dias"
+        assert result.datos.pregunta == "¿Cuántas horas?"
+        assert result.datos.campo_esperado == "horas"
 
     def test_ayuda(self):
         raw = '{"accion": "ayuda", "datos": {}}'
@@ -123,9 +163,9 @@ class TestParseAccionJsonEmbebido:
         assert isinstance(result, AccionAyuda)
 
     def test_texto_antes_y_despues(self):
-        raw = 'Según tu consulta: {"accion": "consultar_bd", "datos": {"campo": "departamento"}} — procesando...'
+        raw = 'Según tu consulta: {"accion": "consultar_dato", "datos": {"campo": "departamento"}} — procesando...'
         result = _parse_accion(raw)
-        assert isinstance(result, AccionConsultarBD)
+        assert isinstance(result, AccionConsultarDato)
         assert result.datos.campo == "departamento"
 
     def test_whitespace_alrededor(self):

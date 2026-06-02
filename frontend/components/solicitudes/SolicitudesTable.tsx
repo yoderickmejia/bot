@@ -48,6 +48,7 @@ export function SolicitudesTable({ items, isLoading }: SolicitudesTableProps) {
               <Th className="hidden md:table-cell">Fecha</Th>
               <Th className="hidden lg:table-cell">Cédula</Th>
               <Th>Empleado</Th>
+              <Th className="hidden sm:table-cell">Caso</Th>
               <Th className="hidden md:table-cell">Tipo</Th>
               <Th className="hidden xl:table-cell">Sucursal</Th>
               <Th>Estado</Th>
@@ -116,6 +117,15 @@ function Row({ sol }: { sol: SolicitudConEmpleado }) {
             </div>
           </div>
         </div>
+      </td>
+      <td className="hidden px-3 py-3 sm:table-cell">
+        {sol.numero_caso ? (
+          <span className="font-mono text-[12px] font-medium text-dwn-ink">
+            {sol.numero_caso}
+          </span>
+        ) : (
+          <span className="text-dwn-gray-2">—</span>
+        )}
       </td>
       <td className="hidden px-3 py-3 md:table-cell">{sol.tipo}</td>
       <td className="hidden px-3 py-3 text-dwn-gray-2 xl:table-cell">

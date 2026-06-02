@@ -16,6 +16,13 @@ class Solicitud(Base):
         primary_key=True,
         default=uuid.uuid4,
     )
+    numero_caso: Mapped[str | None] = mapped_column(
+        String(12),
+        unique=True,
+        index=True,
+        nullable=True,
+        comment="Código de caso corto y legible para el empleado (ej. en WhatsApp)",
+    )
     cedula: Mapped[str] = mapped_column(
         String(20),
         nullable=False,

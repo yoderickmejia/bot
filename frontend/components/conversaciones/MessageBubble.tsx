@@ -3,13 +3,16 @@
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import {
+  AlertCircle,
+  Banknote,
   Bot,
+  CalendarDays,
   CheckCheck,
   Database,
   HelpCircle,
   ListChecks,
   MessageSquare,
-  Plus,
+  Phone,
   Send,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
@@ -104,8 +107,11 @@ function BotAvatar() {
 
 const ACCION_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   responder: MessageSquare,
-  consultar_bd: Database,
-  crear_solicitud: Plus,
+  consultar_dato: Database,
+  calcular_vacaciones: CalendarDays,
+  calcular_fecha_pago: Banknote,
+  crear_reclamo: AlertCircle,
+  agendar_llamada: Phone,
   consultar_solicitudes: ListChecks,
   pedir_datos: Send,
   ayuda: HelpCircle,

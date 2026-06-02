@@ -5,7 +5,7 @@ import httpx
 from pydantic import ValidationError
 from tenacity import (
     retry,
-    retry_if_exception_type,
+    retry_if_exception,
     stop_after_attempt,
     wait_exponential,
 )
@@ -52,6 +52,28 @@ def _parse_accion(raw_content: str) -> AccionOllama:
     return ACCION_FALLBACK
 
 
+# Acciones que no requieren datos: si el modelo manda "datos": "", null, o ausente,
+# lo normalizamos a {} para que Pydantic valide sin error.
+_ACCIONES_SIN_DATOS = {
+    "calcular_vacaciones",
+    "calcular_fecha_pago",
+    "consultar_solicitudes",
+    "ayuda",
+}
+
+
+def _normalize_datos(data: dict[str, Any]) -> dict[str, Any]:
+    """Saneo defensivo: modelos chicos a veces emiten "datos": "" o "datos": null.
+
+    Para acciones que no requieren datos, lo reescribimos a {}.
+    """
+    accion = data.get("accion")
+    datos = data.get("datos")
+    if accion in _ACCIONES_SIN_DATOS and not isinstance(datos, dict):
+        data["datos"] = {}
+    return data
+
+
 def _validate_accion(data: dict[str, Any]) -> AccionOllama:
     """Valida el dict contra el schema AccionOllama (discriminated union).
 
@@ -60,6 +82,7 @@ def _validate_accion(data: dict[str, Any]) -> AccionOllama:
     """
     from pydantic import TypeAdapter
 
+    data = _normalize_datos(data)
     adapter: "TypeAdapter[AccionOllama]" = TypeAdapter(AccionOllama)  # type: ignore[type-arg]
     try:
         return adapter.validate_python(data)
@@ -68,10 +91,19 @@ def _validate_accion(data: dict[str, Any]) -> AccionOllama:
         raise ValueError("schema inválido") from exc
 
 
+def _is_retryable_5xx(exc: BaseException) -> bool:
+    """Reintenta también 5xx transitorios de Ollama (p.ej. presión momentánea de RAM)."""
+    if isinstance(exc, httpx.RequestError):
+        return True
+    if isinstance(exc, httpx.HTTPStatusError):
+        return exc.response.status_code >= 500
+    return False
+
+
 @retry(
     stop=stop_after_attempt(3),
     wait=wait_exponential(multiplier=1, min=1, max=10),
-    retry=retry_if_exception_type(httpx.RequestError),
+    retry=retry_if_exception(_is_retryable_5xx),
     reraise=False,
 )
 async def _call_ollama_api(
@@ -95,7 +127,11 @@ async def _call_ollama_api(
         "model": settings.ollama_model,
         "messages": messages,
         "stream": False,
-        "options": {"temperature": 0.3},
+        "format": "json",
+        "options": {
+            "temperature": 0.3,
+            "num_predict": 128,
+        },
     }
 
     logger.debug(f"Llamando a Ollama | url={url} | messages_count={len(messages)}")

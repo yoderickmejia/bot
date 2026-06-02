@@ -38,9 +38,12 @@ spec:
                   - sh
                   - -c
                   - |
-                    # Esperar a que el server escuche, luego pull mistral.
+                    # Esperar a que el server escuche, luego pull + pre-warm.
+                    # qwen2.5:1.5b ~1GB en RAM, latencia 1-3s en CPU para JSON.
+                    # Con OLLAMA_KEEP_ALIVE=24h queda residente tras el pre-warm.
                     until ollama list >/dev/null 2>&1; do sleep 2; done
-                    ollama pull mistral || true
+                    ollama pull qwen2.5:1.5b || true
+                    ollama run qwen2.5:1.5b "ok" >/dev/null 2>&1 || true
           volumeMounts:
             - name: ollama-storage
               mountPath: /root/.ollama
@@ -49,7 +52,7 @@ spec:
               command:
                 - sh
                 - -c
-                - "ollama list | grep -q mistral"
+                - "ollama list | grep -q qwen2.5"
             initialDelaySeconds: 30
             periodSeconds: 15
             timeoutSeconds: 10
@@ -62,10 +65,10 @@ spec:
             periodSeconds: 30
           resources:
             requests:
-              memory: "4Gi"
+              memory: "6Gi"
               cpu: "1000m"
             limits:
-              memory: "8Gi"
+              memory: "12Gi"
               cpu: "2000m"
       volumes:
         - name: ollama-storage

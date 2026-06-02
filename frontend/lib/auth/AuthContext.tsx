@@ -38,6 +38,7 @@ export interface AuthContextValue {
   /** user.rol === 'admin' */
   isAdmin: boolean;
   login: (email: string, password: string) => Promise<void>;
+  register: (nombre: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -103,6 +104,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
   });
 
+  // ── Mutation register ─────────────────────────────────────────────────────
+  // Tras un registro exitoso el backend hace auto-login (cookie httpOnly),
+  // así que el flujo es idéntico al login: guardamos el user y vamos al dashboard.
+  const registerMutation = useMutation({
+    mutationFn: async (data: {
+      nombre: string;
+      email: string;
+      password: string;
+    }) => {
+      const { data: res } = await apiClient.post<LoginResponse>('/register', data);
+      return res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(ME_QUERY_KEY, data.user);
+      router.replace('/dashboard');
+    },
+  });
+
   // ── Mutation logout ───────────────────────────────────────────────────────
   const logoutMutation = useMutation({
     mutationFn: async () => {
@@ -130,6 +149,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [loginMutation],
   );
 
+  const register = useCallback(
+    async (nombre: string, email: string, password: string) => {
+      await registerMutation.mutateAsync({ nombre, email, password });
+    },
+    [registerMutation],
+  );
+
   const logout = useCallback(async () => {
     await logoutMutation.mutateAsync();
   }, [logoutMutation]);
@@ -148,6 +174,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isAuthenticated: !isLoading && user !== null,
     isAdmin: user?.rol === 'admin',
     login,
+    register,
     logout,
   };
 

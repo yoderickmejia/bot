@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class EmpleadoBase(BaseModel):
-    """Datos del empleado provenientes de SQL Server (qa_eikon_lab.empleados).
+    """Datos del empleado provenientes de SQL Server (vista qa_eikon_k8s.dbo.vfrhma010).
 
     Campos marcados como opcionales porque el schema real puede variar.
     Los campos cedula y numero_empleado son obligatorios para autenticación.
@@ -45,3 +45,16 @@ class EmpleadoPublico(BaseModel):
     nombre_display: str
     cargo: str | None = None
     departamento: str | None = None
+
+
+class EmpleadoBusqueda(BaseModel):
+    """Respuesta del endpoint admin de búsqueda de empleados (por cédula o número)."""
+
+    cedula: str
+    numero_empleado: str
+    nombre_display: str
+    nombre: str | None = None
+    apellido: str | None = None
+    cargo: str | None = None
+    departamento: str | None = None
+    fecha_ingreso: date | None = None

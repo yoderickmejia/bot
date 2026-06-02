@@ -25,6 +25,7 @@ from app.schemas.solicitud import (
     SolicitudUpdateEstado,
 )
 from app.services.pdf_service import enviar_pdf_a_empleado
+from app.services.sesion_manager import revocar_sesion
 
 router = APIRouter(tags=["admin-solicitudes"])
 
@@ -79,6 +80,7 @@ def _to_con_empleado(
     minutos = max(0, int((now - sol.creada_en).total_seconds() / 60))
     return SolicitudConEmpleado(
         id=sol.id,
+        numero_caso=sol.numero_caso,
         cedula=sol.cedula,
         tipo=sol.tipo,
         descripcion=sol.descripcion,
@@ -151,9 +153,14 @@ async def listar_solicitudes(
     for est in _ESTADOS_VALIDOS:
         counts_por_estado.setdefault(est, 0)
 
-    # Batch lookup de empleados
+    # Batch lookup de empleados. Si SQL Server está caído / sin acceso, mostramos
+    # el listado igual (la columna de empleado quedará vacía pero el portal no rompe).
     cedulas_unicas = list({s.cedula for s in solicitudes})
-    empleados_map = await fetch_empleados_by_cedulas(cedulas_unicas)
+    try:
+        empleados_map = await fetch_empleados_by_cedulas(cedulas_unicas)
+    except Exception as exc:
+        logger.warning(f"Batch lookup de empleados falló | error={exc}")
+        empleados_map = {}
 
     now = datetime.now(timezone.utc)
     items = [
@@ -186,7 +193,32 @@ async def get_solicitud(
             status_code=status.HTTP_404_NOT_FOUND, detail="Solicitud no encontrada"
         )
 
-    empleado_raw = await fetch_empleado_by_cedula(sol.cedula)
+    # SQL Server externo puede fallar (IP bloqueada, credenciales caducadas):
+    # toleramos el error para que el detalle siga funcionando sin los datos
+    # de empleado, en vez de devolver 500 al portal.
+    empleado_raw = None
+    try:
+        empleado_raw = await fetch_empleado_by_cedula(sol.cedula)
+    except Exception as exc:
+        logger.warning(
+            f"No se pudo consultar empleado en SQL Server | "
+            f"cedula={sol.cedula[:4]}**** | error={exc}"
+        )
+
+    # El teléfono "para WhatsApp" en SQL Server suele estar vacío: lo obtenemos
+    # de la última conversación del empleado por WhatsApp. Esto es lo mismo que
+    # hace enviar_pdf_endpoint para resolver el destinatario.
+    tel_conv = await db.execute(
+        select(Conversacion.telefono_whatsapp)
+        .where(Conversacion.cedula == sol.cedula)
+        .order_by(Conversacion.timestamp.desc())
+        .limit(1)
+    )
+    tel_reciente = tel_conv.scalar_one_or_none()
+    if tel_reciente and empleado_raw is not None:
+        tel_actual = empleado_raw.get("telefono_whatsapp")
+        if not (isinstance(tel_actual, str) and tel_actual.strip()):
+            empleado_raw["telefono_whatsapp"] = tel_reciente
 
     anteriores_result = await db.execute(
         select(func.count(Solicitud.id)).where(
@@ -223,6 +255,7 @@ async def actualizar_estado(
 
     sol.estado = body.estado
     await db.flush()
+    await db.refresh(sol)
     logger.info(
         f"Estado actualizado | solicitud_id={solicitud_id} | estado={body.estado}"
     )
@@ -262,6 +295,7 @@ async def subir_pdf(
 
     sol.archivo_pdf_path = str(destino)
     await db.flush()
+    await db.refresh(sol)
     logger.info(f"PDF adjuntado | solicitud_id={solicitud_id} | path={destino}")
     return SolicitudResponse.model_validate(sol)
 
@@ -359,9 +393,16 @@ async def enviar_pdf_endpoint(
     )
     telefono = tel_result.scalar_one_or_none()
 
-    # Fallback: campo telefono_whatsapp en SQL Server
+    # Fallback: campo telefono_whatsapp en SQL Server (puede fallar si SQL está caído).
     if not telefono:
-        empleado_raw = await fetch_empleado_by_cedula(sol.cedula)
+        try:
+            empleado_raw = await fetch_empleado_by_cedula(sol.cedula)
+        except Exception as exc:
+            logger.warning(
+                f"Fallback SQL Server falló al enviar PDF | "
+                f"cedula={sol.cedula[:4]}**** | error={exc}"
+            )
+            empleado_raw = None
         if empleado_raw:
             tel_sql = empleado_raw.get("telefono_whatsapp")
             if isinstance(tel_sql, str) and tel_sql.strip():
@@ -378,17 +419,21 @@ async def enviar_pdf_endpoint(
 
     enviado = await enviar_pdf_a_empleado(
         to_phone=telefono,
-        pdf_path=sol.archivo_pdf_path,
+        solicitud_id=sol.id,
         caption=f"Respuesta a tu solicitud de {sol.tipo}",
     )
     if not enviado:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Error al enviar el PDF por WhatsApp. Intentá de nuevo.",
+            detail="No se pudo enviar el PDF por WhatsApp. Revisar logs del backend.",
         )
 
     sol.estado = "completada"
     await db.flush()
+
+    # Revocar la sesión: el empleado debe re-autenticarse en su próximo mensaje
+    # (cierre del ciclo después de que RRHH entrega el documento).
+    await revocar_sesion(db, telefono)
 
     logger.info(
         f"PDF enviado y solicitud completada | solicitud_id={solicitud_id} | "

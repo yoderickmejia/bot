@@ -1,0 +1,50 @@
+# ClusterIssuers de Let's Encrypt con challenge HTTP-01 vía Gateway API.
+#
+# IMPORTANTE:
+#  - HTTP-01 requiere que `api-chatbotempleados.dwn.com.do` sea alcanzable desde
+#    internet por el puerto :80 (lo abre infra). Si no se puede abrir :80,
+#    hay que migrar a un solver dns01 (ver k8s/cert/README.md).
+#  - Requiere soporte de Gateway API en cert-manager
+#    (--feature-gates=ExperimentalGatewayAPISupport=true en versiones <1.15).
+#
+# Aplicar (necesita permisos cluster-scoped; quizás lo corra infra):
+#   kubectl apply -f k8s/cert/clusterissuer.yaml
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-staging
+spec:
+  acme:
+    # Staging: certificados NO confiables, solo para validar el flujo sin
+    # gastar el rate limit de prod (5 certs por dominio por semana).
+    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    email: ymontero@dwn.com.do
+    privateKeySecretRef:
+      name: letsencrypt-staging-account-key
+    solvers:
+      - http01:
+          gatewayHTTPRoute:
+            parentRefs:
+              - name: nginx-gateway
+                namespace: gateway
+                kind: Gateway
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    # Prod: certificados confiables (los que acepta Twilio y los navegadores).
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: ymontero@dwn.com.do
+    privateKeySecretRef:
+      name: letsencrypt-prod-account-key
+    solvers:
+      - http01:
+          gatewayHTTPRoute:
+            parentRefs:
+              - name: nginx-gateway
+                namespace: gateway
+                kind: Gateway

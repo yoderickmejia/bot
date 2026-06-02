@@ -1,22 +1,27 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CheckCircle2, IdCard, Search, X } from 'lucide-react';
+import { CheckCircle2, IdCard, Loader2, Search, X } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
-import { formatCedulaDominican } from '@/lib/utils/format';
 
 interface CedulaSearchProps {
   initialValue?: string;
   found: boolean | null; // null = no buscada todavía
-  onSearch: (cedula: string) => void;
+  isSearching?: boolean; // resolviendo el empleado en Eikon
+  onSearch: (termino: string) => void;
 }
 
 /**
- * Input para buscar por cédula. Normaliza el formato dominicano y
- * dispara la búsqueda al submit.
+ * Input para buscar un empleado por cédula O número de empleado. Quita espacios
+ * y dispara la búsqueda al submit; el padre resuelve el empleado en Eikon.
  */
-export function CedulaSearch({ initialValue = '', found, onSearch }: CedulaSearchProps) {
+export function CedulaSearch({
+  initialValue = '',
+  found,
+  isSearching = false,
+  onSearch,
+}: CedulaSearchProps) {
   const [value, setValue] = useState(initialValue);
 
   // Sincronizar si initialValue cambia (ej: vino de la URL al cargar)
@@ -36,7 +41,7 @@ export function CedulaSearch({ initialValue = '', found, onSearch }: CedulaSearc
         htmlFor="cedula-search"
         className="mb-2 block text-[11.5px] font-semibold uppercase tracking-wide text-dwn-gray-2"
       >
-        Buscar empleado por cédula
+        Buscar empleado por cédula o número
       </label>
       <form onSubmit={handleSubmit} className="flex flex-wrap items-stretch gap-2">
         <div
@@ -58,8 +63,8 @@ export function CedulaSearch({ initialValue = '', found, onSearch }: CedulaSearc
             type="search"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="000-0000000-0"
-            className="w-full bg-transparent text-[15px] font-semibold tabular-nums tracking-wide text-dwn-ink placeholder:text-dwn-gray-2/70 focus:outline-none"
+            placeholder="Cédula o número de empleado"
+            className="w-full bg-transparent text-[15px] font-semibold tracking-wide text-dwn-ink placeholder:text-dwn-gray-2/70 focus:outline-none"
             autoComplete="off"
           />
           {value && (
@@ -86,18 +91,22 @@ export function CedulaSearch({ initialValue = '', found, onSearch }: CedulaSearc
         </div>
         <button
           type="submit"
-          disabled={!value.trim()}
+          disabled={!value.trim() || isSearching}
           className="inline-flex h-11 items-center gap-2 rounded-md bg-dwn-green px-5 text-[13.5px] font-semibold text-white shadow-card hover:bg-dwn-green-dk disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <Search className="h-4 w-4" />
-          Buscar
+          {isSearching ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Search className="h-4 w-4" />
+          )}
+          {isSearching ? 'Buscando…' : 'Buscar'}
         </button>
       </form>
       <p className="mt-2 text-[12px] text-dwn-gray-2">
-        Formato dominicano: 000-0000000-0. Ejemplo:{' '}
-        <code className="rounded bg-dwn-gray-4 px-1 py-px font-mono">
-          {formatCedulaDominican('00112345678')}
-        </code>
+        Aceptás cédula (con o sin guiones, ej.{' '}
+        <code className="rounded bg-dwn-gray-4 px-1 py-px font-mono">001-0074069-5</code>) o
+        número de empleado (ej.{' '}
+        <code className="rounded bg-dwn-gray-4 px-1 py-px font-mono">8</code>).
       </p>
     </div>
   );

@@ -4,20 +4,28 @@ metadata:
   name: chatbot-config
   namespace: chatbot-qa
 data:
-  # SQL Server externo (qa_eikon_lab read-only)
+  # SQL Server externo (read-only)
   SQLSERVER_PORT: "31433"
-  SQLSERVER_DATABASE: "qa_eikon_lab"
+  SQLSERVER_DATABASE: "qa_eikon_k8s"
 
   # Ollama (ClusterIP interno)
   OLLAMA_URL: "http://ollama-service:11434"
-  OLLAMA_MODEL: "mistral"
-  OLLAMA_TIMEOUT: "30"
+  # qwen2.5:1.5b: modelo chico (~1GB RAM) optimizado para CPU.
+  # Suficiente para clasificar intent + emitir JSON, latencia esperada 1-3s.
+  OLLAMA_MODEL: "qwen2.5:1.5b"
+  OLLAMA_TIMEOUT: "60"
+
+  # WhatsApp vía Twilio (el Account SID y el Auth Token van en el Secret, no acá)
+  TWILIO_WHATSAPP_FROM: "whatsapp:+18292575672"
+  # Debe coincidir EXACTAMENTE con el scheme+host que Twilio usa para llamar
+  # al webhook (sin la ruta), o falla la validación de X-Twilio-Signature.
+  TWILIO_WEBHOOK_BASE_URL: "https://api-chatbotempleados.dwn.com.do"
 
   # JWT
   JWT_ALGORITHM: "HS256"
   JWT_EXPIRE_MINUTES: "480"
 
-  # Cookie de auth (HTTPS en QA, secure=true)
+  # Cookie de auth — Secure activo: el sitio ya sirve por HTTPS (TLS en el Gateway)
   COOKIE_NAME: "dwn_auth"
   COOKIE_SECURE: "true"
 
@@ -25,5 +33,5 @@ data:
   APP_ENV: "qa"
   LOG_LEVEL: "INFO"
 
-  # CORS: reemplazar por el dominio QA real del frontend
-  FRONTEND_ORIGIN: "https://chatbot-qa.dwn.com.do"
+  # CORS: solo HTTPS (el :80 redirige a :443, no sirve contenido en claro)
+  FRONTEND_ORIGIN: "https://chatbotempleados.dwn.com.do"

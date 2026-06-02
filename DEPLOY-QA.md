@@ -4,25 +4,25 @@ Guía paso a paso para desplegar el chatbot al cluster Kubernetes QA. Todos los 
 
 ## Estado actual
 
-Cluster QA (`kubernetes-admin@cluster.local`) desplegado el 2026-05-21:
+Cluster QA (`kubernetes-admin@cluster.local`). Publicado por HTTPS el 2026-05-26:
 
 | Componente | URL / Servicio | Estado |
 |---|---|---|
-| Frontend | http://chatbot-qa.dwn.com.do | Running 2/2 |
-| Backend API | http://api-chatbot-qa.dwn.com.do | Running 2/2 |
-| Webhook WhatsApp | http://api-chatbot-qa.dwn.com.do/api/v1/webhook | Verify token OK |
+| Frontend | https://chatbotempleados.dwn.com.do | Running 2/2 — público, TLS válido |
+| Backend API | https://api-chatbotempleados.dwn.com.do | Running 2/2 — público, TLS válido |
+| Webhook WhatsApp (Twilio) | https://api-chatbotempleados.dwn.com.do/api/v1/webhook | Alcanzable por HTTPS público (falta configurar URL en Twilio) |
 | Postgres | postgres-service:5432 (chatbot_dwn) | Migrado a head |
 | Ollama | ollama-service:11434 (mistral) | 4.4 GB cargado |
 | Admin inicial | admin@dwn.com.do / Chatbot2026! | Login OK |
 
-**Registry**: `gitea.dwn.com.do/admin/chatbot-{backend,frontend}:qa` (HTTP, sin TLS).
-**Gateway**: compartido `gateway/nginx-gateway` (HTTP-only, IP `172.16.130.206`).
+**Registry**: Docker Hub `docker.io/ymonterom/chatbot-{backend,frontend}:qa` (repos públicos).
+**Gateway**: compartido `gateway/nginx-gateway`. IP interna `172.16.130.206`; expuesto a internet en la IP pública `190.167.213.102` (NAT de infra) por :80 (redirige a :443) y :443.
+**TLS**: certificados Let's Encrypt **prod** (`chatbot-frontend-tls`, `chatbot-backend-tls` en ns `gateway`), emitidos por cert-manager vía HTTP-01, renovación automática.
 
 ### Pendiente
 
-- **HTTPS**: el Gateway solo expone HTTP:80. Meta Cloud API requiere HTTPS — hay que terminar TLS en un proxy externo (Cloudflare, NGINX upstream) o agregar listener HTTPS al Gateway con certificados manuales (Let's Encrypt no funciona porque el cluster no es alcanzable desde internet en :80).
-- **SQL Server `qa_eikon_lab`**: usuario `jgomez` da `Login failed 4060` desde el cluster. Validar con DBA que el user tenga `db_datareader` sobre `qa_eikon_lab` y que el firewall del SQL Server (172.16.215.13:31433) acepte la IP de salida del cluster.
-- **Webhook Meta**: configurar callback URL `https://api-chatbot-qa.dwn.com.do/api/v1/webhook` con el verify token del Secret (`whatsapp-verify-token`) UNA VEZ que esté HTTPS público.
+- **SQL Server `qa_eikon_k8s`**: usuario `jgomez` da `Login failed 4060` desde el cluster. Validar con DBA que el user tenga `db_datareader` sobre `qa_eikon_k8s` y que el firewall del SQL Server (172.16.215.13:31433) acepte la IP de salida del cluster.
+- **Webhook Twilio**: el endpoint ya está accesible por HTTPS público. Falta el paso manual en la consola de Twilio (ver §5): en el Sandbox de WhatsApp (o el sender de producción) poner "When a message comes in" → `https://api-chatbotempleados.dwn.com.do/api/v1/webhook` (POST). La firma se valida con `X-Twilio-Signature` (no hay verify token ni handshake como en Meta).
 
 ## 0. Pre-requisitos
 
@@ -32,9 +32,9 @@ Cluster QA (`kubernetes-admin@cluster.local`) desplegado el 2026-05-21:
 - `ingress-nginx` instalado.
 - Un `StorageClass` por defecto (revisar con `kubectl get sc`). Si no se llama `standard`, ajustar `k8s/postgres/pvc.yaml` y `k8s/ollama/pvc.yaml`.
 - DNS apuntando a la IP del Ingress:
-  - `chatbot-qa.dwn.com.do` → frontend
-  - `api-chatbot-qa.dwn.com.do` → backend (webhook de WhatsApp)
-- SQL Server externo (`qa_eikon_lab`) alcanzable desde el cluster con usuario read-only.
+  - `chatbotempleados.dwn.com.do` → frontend
+  - `api-chatbotempleados.dwn.com.do` → backend (webhook de WhatsApp)
+- SQL Server externo (`qa_eikon_k8s`) alcanzable desde el cluster con usuario read-only.
 
 ## 1. Build y push de imágenes
 
@@ -58,7 +58,7 @@ Frontend (Next.js standalone, necesita `BACKEND_URL` en build time):
 
 ```bash
 docker build \
-  --build-arg BACKEND_URL=https://api-chatbot-qa.dwn.com.do \
+  --build-arg BACKEND_URL=http://chatbot-backend-service \
   -t $REGISTRY/chatbot-frontend:$TAG \
   ./frontend
 docker tag  $REGISTRY/chatbot-frontend:$TAG $REGISTRY/chatbot-frontend:qa
@@ -143,27 +143,30 @@ kubectl run curl --rm -it --image=curlimages/curl -n chatbot-qa -- \
 kubectl exec -n chatbot-qa deploy/ollama -- ollama list
 
 # DNS / TLS
-curl -I https://chatbot-qa.dwn.com.do
-curl -I https://api-chatbot-qa.dwn.com.do/health
+curl -I https://chatbotempleados.dwn.com.do
+curl -I https://api-chatbotempleados.dwn.com.do/health
 ```
 
-## 5. Configurar WhatsApp Cloud API
+## 5. Configurar WhatsApp vía Twilio
 
-En el panel de Meta Developers:
+Requiere que `api-chatbotempleados.dwn.com.do` ya esté accesible públicamente por HTTPS (ver Pendiente).
 
-1. App → WhatsApp → Configuration → Webhook.
-2. Callback URL: `https://api-chatbot-qa.dwn.com.do/webhook/whatsapp`
-3. Verify Token: el mismo valor que `whatsapp-verify-token` del Secret.
-4. Subscribe a `messages`.
+En la consola de Twilio (Sandbox de WhatsApp para QA):
 
-Probá el handshake desde el panel; debe responder 200 con el `hub.challenge`.
+1. Messaging → Try it out → Send a WhatsApp message → pestaña **Sandbox settings**.
+2. **When a message comes in**: `https://api-chatbotempleados.dwn.com.do/api/v1/webhook`, método **POST**.
+3. Guardar. No hay verify token ni handshake: Twilio firma cada POST con `X-Twilio-Signature`, que el backend valida con el `TWILIO_AUTH_TOKEN`.
+4. `TWILIO_WEBHOOK_BASE_URL` (ConfigMap) debe ser exactamente `https://api-chatbotempleados.dwn.com.do` o la validación de firma falla con 403.
+
+Cada número de prueba debe unirse al sandbox enviando `join <código>` al `+1 415 523 8886` una vez.
 
 ## 6. Smoke test del flujo
 
-1. Enviar "Hola" desde un WhatsApp al número configurado → bot pide cédula.
-2. Enviar cédula registrada en `qa_eikon_lab.empleados` → bot pide número de empleado.
+1. Unir tu WhatsApp al sandbox (`join <código>` al `+1 415 523 8886`).
+2. Enviar "Hola" al número del sandbox → bot pide cédula.
+2. Enviar cédula registrada en `qa_eikon_k8s.empleados` → bot pide número de empleado.
 3. Enviar número → bot confirma autenticación.
-4. Login al portal: `https://chatbot-qa.dwn.com.do` con el admin sembrado.
+4. Login al portal: `https://chatbotempleados.dwn.com.do` con el admin sembrado.
 5. Verificar que la sesión y conversación aparecen en el panel.
 
 ## 7. Rollback

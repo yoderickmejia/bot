@@ -1,4 +1,5 @@
-# HTTPRoute para chatbot-qa.dwn.com.do → chatbot-frontend-service
+# Rutas para chatbotempleados.dwn.com.do en el Gateway compartido `nginx-gateway`.
+# Mismo esquema "redirect-only en :80" que el backend (ver k8s/backend/httproute.yaml).
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -8,12 +9,9 @@ spec:
   parentRefs:
     - name: nginx-gateway
       namespace: gateway
-      sectionName: http
-    - name: nginx-gateway
-      namespace: gateway
-      sectionName: https
+      sectionName: https-frontend     # solo el listener :443
   hostnames:
-    - chatbot-qa.dwn.com.do
+    - chatbotempleados.dwn.com.do
   rules:
     - matches:
         - path:
@@ -22,3 +20,22 @@ spec:
       backendRefs:
         - name: chatbot-frontend-service
           port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: chatbot-frontend-redirect
+  namespace: chatbot-qa
+spec:
+  parentRefs:
+    - name: nginx-gateway
+      namespace: gateway
+      sectionName: http               # solo el listener :80
+  hostnames:
+    - chatbotempleados.dwn.com.do
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301

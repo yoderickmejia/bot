@@ -22,7 +22,7 @@ export function EmpleadoCard({ empleado, solicitudesAnteriores }: EmpleadoCardPr
       <Section title="Datos del empleado">
         <div className="p-6 text-[13px] text-dwn-gray-2">
           No se pudieron cargar los datos del empleado desde SQL Server. Es posible
-          que la cédula no exista en <code className="font-mono">qa_eikon_lab.empleados</code>.
+          que la cédula no exista en <code className="font-mono">qa_eikon_k8s.empleados</code>.
         </div>
       </Section>
     );

@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     # SQL Server (externo, solo lectura)
     sqlserver_host: str
     sqlserver_port: int = 1433
-    sqlserver_database: str = "qa_eikon_lab"
+    sqlserver_database: str = "qa_eikon_k8s"
     sqlserver_username: str
     sqlserver_password: str
 
@@ -21,10 +21,14 @@ class Settings(BaseSettings):
     ollama_model: str = "mistral"
     ollama_timeout: int = 30
 
-    # WhatsApp Meta Cloud API
-    whatsapp_phone_number_id: str
-    whatsapp_access_token: str
-    whatsapp_verify_token: str
+    # WhatsApp vía Twilio
+    twilio_account_sid: str  # empieza con AC...
+    twilio_auth_token: str  # usado también para validar X-Twilio-Signature
+    twilio_whatsapp_from: str  # ej: whatsapp:+14155238886 (sandbox)
+    # URL pública base del webhook (ej: https://abc.ngrok-free.app). Si está
+    # seteada, se usa para reconstruir la URL exacta al validar la firma de
+    # Twilio (necesario detrás de ngrok/ingress donde el host interno difiere).
+    twilio_webhook_base_url: str = ""
 
     # JWT
     jwt_secret_key: str
@@ -37,6 +41,14 @@ class Settings(BaseSettings):
 
     # CORS: lista separada por comas
     frontend_origin: str = "http://localhost:3000"
+
+    # Registro: dominios de email corporativos permitidos (lista separada por comas).
+    # Solo correos de estos dominios pueden crear una cuenta en el portal.
+    registro_dominios_permitidos: str = "dwn.com.do,a24.com.do"
+
+    # Nombre del asistente virtual de WhatsApp. Parametrizable porque el nombre
+    # final está pendiente de aprobación (hoy "Watchi").
+    asistente_nombre: str = "Watchi"
 
     # App
     app_env: str = "development"
@@ -59,6 +71,15 @@ class Settings(BaseSettings):
     def frontend_origins_list(self) -> list[str]:
         """Parsea FRONTEND_ORIGIN como lista (separado por comas)."""
         return [o.strip() for o in self.frontend_origin.split(",") if o.strip()]
+
+    @property
+    def registro_dominios_list(self) -> list[str]:
+        """Parsea REGISTRO_DOMINIOS_PERMITIDOS como lista de dominios en minúsculas."""
+        return [
+            d.strip().lower()
+            for d in self.registro_dominios_permitidos.split(",")
+            if d.strip()
+        ]
 
     model_config = SettingsConfigDict(env_file=".env", case_sensitive=False)
 

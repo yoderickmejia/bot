@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: gitea.dwn.com.do/admin/chatbot-frontend:qa
+          image: docker.io/ymonterom/chatbot-frontend:qa
           imagePullPolicy: Always
           ports:
             - containerPort: 3000

@@ -1,0 +1,65 @@
+# Gateway compartido `nginx-gateway` (namespace `gateway`, infra-owned).
+#
+# ⚠️  COMPARTIDO: este Gateway ya enruta ~10 HTTPRoutes de varias apps por el
+#     listener http:80. Este manifiesto PRESERVA ese listener y la anotación de
+#     MetalLB (IP fija 172.16.130.206) y solo AGREGA dos listeners HTTPS:443
+#     para los hostnames del chatbot. NO borra ni cambia lo existente.
+#
+# Antes de aplicar, confirmar que el spec vivo sigue teniendo SOLO el listener
+# http:80 (si infra agregó otros listeners, hay que fusionarlos aquí):
+#   kubectl get gateway nginx-gateway -n gateway -o yaml
+#
+# Aplicar (idealmente infra, requiere acceso al namespace `gateway`):
+#   kubectl apply -f k8s/gateway/nginx-gateway.yaml
+#
+# Requisitos para que los listeners :443 queden "Programmed":
+#   - Existen los Secrets TLS chatbot-backend-tls y chatbot-frontend-tls en el
+#     namespace `gateway` (los emite cert-manager, ver k8s/cert/).
+#   - El puerto :443 está expuesto públicamente (lo abre infra).
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: nginx-gateway
+  namespace: gateway
+spec:
+  gatewayClassName: nginx
+  infrastructure:
+    annotations:
+      # Preserva la IP fija asignada por MetalLB. NO quitar.
+      metallb.universe.tf/loadBalancerIPs: 172.16.130.206
+  listeners:
+    # --- Listener existente (sin cambios) ---
+    - name: http
+      port: 80
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: All
+
+    # --- Nuevo: HTTPS para el webhook del backend ---
+    - name: https-api
+      port: 443
+      protocol: HTTPS
+      hostname: api-chatbotempleados.dwn.com.do
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: chatbot-backend-tls
+      allowedRoutes:
+        namespaces:
+          from: All
+
+    # --- Nuevo: HTTPS para el portal frontend ---
+    - name: https-frontend
+      port: 443
+      protocol: HTTPS
+      hostname: chatbotempleados.dwn.com.do
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: chatbot-frontend-tls
+      allowedRoutes:
+        namespaces:
+          from: All
